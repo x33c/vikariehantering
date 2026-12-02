@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase';
 import { absenceSuggestions } from '../../lib/absenceSuggestions';
 import { useDeclinedShifts, declineText, confirmDeclines } from '../../hooks/useDeclinedShifts';
 import { CopyShiftsModal } from '../../components/CopyShiftsModal';
+import { SwapShiftsModal } from '../../components/SwapShiftsModal';
 import { MobilePlanningDay, usePlanningDay } from '../../components/MobilePlanningDay';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { subscribeShiftUpdates } from '../../lib/shiftEvents';
@@ -318,6 +319,11 @@ function notisHistorikText(metadata: Record<string, unknown>) {
 
 function historikText(h: Passhistorik, vikarier: Vikarie[] = []) {
   const metadata = h.metadata ?? {};
+  if (metadata.åtgärd === 'bytte_vikarier_mellan_pass') {
+    const oldName = metadata.tidigare_vikarie_id ? vikarier.find(v => v.id === metadata.tidigare_vikarie_id)?.namn ?? 'Tidigare vikarie' : 'Obokat';
+    const newName = metadata.vikarie_id ? vikarier.find(v => v.id === metadata.vikarie_id)?.namn ?? 'Ny vikarie' : 'Obokat';
+    return `Byte mellan två pass: ${oldName} → ${newName}`;
+  }
   if (h.händelse === 'pass_avbokat') {
     if (metadata.åtgärd === 'datastadning') return 'Pass arkiverat via Datastädning';
     if (metadata.åtgärd === 'arkiverad_från_bemanning') return 'Pass arkiverat via flerval i Bemanning';
@@ -392,16 +398,19 @@ function historikText(h: Passhistorik, vikarier: Vikarie[] = []) {
   return notisText ? `${bastext} · ${notisText}` : bastext;
 }
 
-function PassDetaljer({ pass, vikarier, personal, dagLast = false, onStäng, onUppdaterad, onRaderad }: {
+function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onSwapSaved, onStäng, onUppdaterad, onRaderad }: {
   pass: Bemanning;
   vikarier: Vikarie[];
   personal: Personal[];
   dagLast?: boolean;
+  isLocked: (date: string) => boolean;
+  onSwapSaved: () => void;
   onStäng: () => void;
   onUppdaterad: (p: Bemanning) => void;
   onRaderad: (id: string) => void;
 }) {
   const [historik, setHistorik] = useState<Passhistorik[]>([]);
+  const [swapOpen, setSwapOpen] = useState(false);
   const declined = useDeclinedShifts([pass.datum]);
   const [återbudRegistrerat, setÅterbudRegistrerat] = useState(false);
   useEffect(() => { setÅterbudRegistrerat(false); }, [pass.id]);
@@ -1872,6 +1881,8 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, onStäng, onU
           Skicka push-notis vid förfrågan
         </label>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+          {['bokat','bekräftat','obokat','notifierat'].includes(pass.status) && <Button variant="secondary" disabled={dagLast || sparar || harPassÄndringar} onClick={() => setSwapOpen(true)}>Byt eller flytta vikarie</Button>}
+          {swapOpen && <SwapShiftsModal source={pass} substitutes={vikarier} isLocked={isLocked} onClose={() => setSwapOpen(false)} onSaved={() => { setSwapOpen(false); onSwapSaved(); }} />}
           {pass.vikarie_id && pass.status !== 'avbokat' && (
             <Button variant="secondary" onClick={registreraÅterbud} loading={sparar} disabled={dagLast}>
               Återbud – sök ersättare
@@ -3558,6 +3569,8 @@ export default function Bemanning() {
             vikarier={vikarier}
             personal={personal}
             dagLast={lastaDagar.has(valtPass.datum)}
+            isLocked={arDagLast}
+            onSwapSaved={() => { stängPassModal(); void ladda(); }}
             onStäng={stängPassModal}
             onUppdaterad={uppdaterad => {
               setPass(prev => prev.map(p => p.id === uppdaterad.id ? { ...p, ...uppdaterad } : p));

@@ -1,6 +1,7 @@
 {
-  "uppdaterad": "2026-11-24",
+  "uppdaterad": "2026-12-02",
   "punkter": [
+    "När admin byter vikarier mellan pass eller flyttar din bokning till ett obokat pass får du en notis i appen. Kontrollera ditt nya datum, tid och grupp under Mina pass.",
     "Under Profil finns nu Logga ut, även på mobilen. Du får bekräfta innan du loggas ut.",
     "Under Profil kan du rapportera problem och lämna förslag. Följ dina ärenden, komplettera med svar och få en notis i appen när admin återkopplar.",
     "Om passets tider har ändrats medan du haft sidan öppen hämtas de nya tiderna innan du svarar. Kontrollera dem och välj ja eller nej igen.",
