@@ -24,6 +24,27 @@ function tid(tid?: string | null) {
   return tid?.slice(0, 5) ?? '';
 }
 
+function franvaroTid(f: Frånvaro) {
+  return f.hel_dag ? 'Heldag' : f.tid_till
+    ? `${tid(f.tid_från)}–${tid(f.tid_till)}`
+    : `fr. ${tid(f.tid_från)}`;
+}
+
+function FranvaroTider({ fran, till, onFran, onTill }: {
+  fran: string; till: string; onFran: (value: string) => void; onTill: (value: string) => void;
+}) {
+  return <div className="space-y-3">
+    <label className="flex items-center gap-2 text-sm">
+      <input type="checkbox" checked={!till} onChange={(e) => onTill(e.target.checked ? '' : STANDARD_TID_TILL)} className="h-4 w-4" />
+      Okänd återkomsttid
+    </label>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Input label="Från" type="time" value={fran} onChange={(e) => onFran(e.target.value)} />
+      {!!till && <Input label="Till" type="time" value={till} onChange={(e) => onTill(e.target.value)} />}
+    </div>
+  </div>;
+}
+
 function minuter(tid?: string | null) {
   const [h, m] = (tid?.slice(0, 5) ?? '00:00').split(':').map(Number);
   return h * 60 + m;
@@ -395,6 +416,8 @@ function FrånvaroModal({
     setDatumFrån(startDatum);
     setDatumTill(startDatum);
     setHelDag(true);
+    setTidFrån(STANDARD_TID_FRÅN);
+    setTidTill(STANDARD_TID_TILL);
     setIngenVikarieBehövs(false);
     setSteg('formulär');
     setFel('');
@@ -405,6 +428,10 @@ function FrånvaroModal({
 
   async function registreraFrånvaro() {
     const egetNamn = egenPersonalNamn.trim();
+    if (!helDag && (!tidFrån || (tidTill && tidTill <= tidFrån))) {
+      setFel('Ange en starttid och en senare sluttid, eller välj okänd återkomsttid.');
+      return;
+    }
 
     if (!personalId && !egetNamn) {
       setFel('Välj person eller skriv ett namn.');
@@ -471,7 +498,7 @@ function FrånvaroModal({
       datum_till: datumTill,
       hel_dag: helDag,
       tid_från: helDag ? null : tidFrån,
-      tid_till: helDag ? null : tidTill,
+      tid_till: helDag ? null : tidTill || null,
       orsak: null,
       anteckning: [
         anteckning.trim() || null,
@@ -595,7 +622,7 @@ function FrånvaroModal({
           vikarie_id: bokarDirekt ? valdVikarieId : null,
           datum,
           tid_från: helDag ? STANDARD_TID_FRÅN : tidFrån,
-          tid_till: helDag ? STANDARD_TID_TILL : tidTill,
+          tid_till: helDag ? STANDARD_TID_TILL : tidTill || STANDARD_TID_TILL,
           typ: helDag ? 'hel_dag' : 'del_av_dag',
           ämne: null,
           grupp: null,
@@ -682,10 +709,7 @@ function FrånvaroModal({
             </label>
           </div>
           {!helDag && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Input label="Från" type="time" value={tidFrån} onChange={(e) => setTidFrån(e.target.value)} />
-              <Input label="Till" type="time" value={tidTill} onChange={(e) => setTidTill(e.target.value)} />
-            </div>
+            <FranvaroTider fran={tidFrån} till={tidTill} onFran={setTidFrån} onTill={setTidTill} />
           )}
           <Textarea
             label="Intern anteckning, valfri"
@@ -797,7 +821,7 @@ function RedigeraFrånvaroModal({
     setHelDag(frånvaro.hel_dag);
     setIngenVikarieBehövs(markeradIngenVikarie || !!frånvaro.ingen_vikarie_behövs);
     setTidFrån(tid(frånvaro.tid_från) || STANDARD_TID_FRÅN);
-    setTidTill(tid(frånvaro.tid_till) || STANDARD_TID_TILL);
+    setTidTill(frånvaro.hel_dag ? STANDARD_TID_TILL : tid(frånvaro.tid_till));
     setAnteckning(synligAnteckning);
     setFel('');
   }, [frånvaro]);
@@ -807,6 +831,10 @@ function RedigeraFrånvaroModal({
 
   async function spara() {
     if (!personalId) { setFel('Välj person.'); return; }
+    if (!helDag && (!tidFrån || (tidTill && tidTill <= tidFrån))) {
+      setFel('Ange en starttid och en senare sluttid, eller välj okänd återkomsttid.');
+      return;
+    }
     if (datumTill < datumFrån) { setFel('Slutdatum kan inte vara före startdatum.'); return; }
 
     setSparar(true);
@@ -819,7 +847,7 @@ function RedigeraFrånvaroModal({
       datum_till: datumTill,
       hel_dag: helDag,
       tid_från: helDag ? null : tidFrån,
-      tid_till: helDag ? null : tidTill,
+      tid_till: helDag ? null : tidTill || null,
       orsak: null,
       anteckning: [
         anteckning.trim() || null,
@@ -866,10 +894,7 @@ function RedigeraFrånvaroModal({
         </div>
 
         {!helDag && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Input label="Från" type="time" value={tidFrån} onChange={(e) => setTidFrån(e.target.value)} />
-            <Input label="Till" type="time" value={tidTill} onChange={(e) => setTidTill(e.target.value)} />
-          </div>
+          <FranvaroTider fran={tidFrån} till={tidTill} onFran={setTidFrån} onTill={setTidTill} />
         )}
 
         <Textarea
@@ -1124,7 +1149,7 @@ export default function Franvaro() {
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs" style={{ color: 'var(--text-muted)' }}>
           <span>{frånvaro.personal?.arbetslag?.namn ?? 'Inget arbetslag'}</span>
-          <span className="whitespace-nowrap font-medium">{frånvaro.hel_dag ? 'Heldag' : `${tid(frånvaro.tid_från)}–${tid(frånvaro.tid_till)}`}</span>
+          <span className="whitespace-nowrap font-medium">{franvaroTid(frånvaro)}</span>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5">
           <span className="whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: status.bg, color: status.färg }}>{status.text}</span>
@@ -1379,7 +1404,7 @@ export default function Franvaro() {
                   <div className="flex justify-between gap-3">
                     <span>Tid</span>
                     <span className="text-right font-semibold" style={{ color: 'var(--text)' }}>
-                      {f.hel_dag ? 'Heldag' : `${tid(f.tid_från)}-${tid(f.tid_till)}`}
+                      {franvaroTid(f)}
                     </span>
                   </div>
                   {(() => {
@@ -1428,7 +1453,7 @@ export default function Franvaro() {
                     <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>{f.personal?.arbetslag?.namn ?? '-'}</td>
                     <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>{f.datum_från} - {f.datum_till}</td>
                     <td className="px-4 py-3" style={{ color: 'var(--text-muted)' }}>
-                      {f.hel_dag ? 'Heldag' : `${tid(f.tid_från)}-${tid(f.tid_till)}`}
+                      {franvaroTid(f)}
                     </td>
                     <td className="px-4 py-3">
                       {(() => {

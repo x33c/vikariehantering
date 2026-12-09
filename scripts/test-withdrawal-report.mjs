@@ -20,10 +20,19 @@ assert.equal(appendWithdrawnNames('', bookings, () => 'Daren'), 'Daren');
 assert.equal(withdrawalBookings([{ pass_id: 'missing', metadata: record.metadata }], [shift]).length, 0);
 assert.equal(withdrawalBookings([{ pass_id: 'pass', metadata: { vikarie_id: 'daren' } }], [shift])[0].tid_från, '09:00', 'Old records remain readable');
 const source = ts.createSourceFile('Utskick.tsx', readFileSync('src/pages/admin/Utskick.tsx', 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-const names = ['esc', 'normaliseraVikarieRadbrytningar', 'htmlVikarieCell', 'htmlCell', 'gruppForUtskick', 'utskickGruppText', 'arbetslagSortIndex', 'sorteraPass', 'vikarieText', 'tid'];
+const names = ['esc', 'normaliseraVikarieRadbrytningar', 'htmlVikarieCell', 'htmlCell', 'gruppForUtskick', 'utskickGruppText', 'arbetslagSortIndex', 'sorteraPass', 'vikarieText', 'frånvaroText', 'tid'];
 const code = source.statements.filter(n => ts.isFunctionDeclaration(n) && names.includes(n.name?.text)).map(n => n.getText(source)).join('\n');
 vm.runInNewContext(ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText, ctx);
 const personShift = { ...shift, personal: { arbetslag: { namn: 'Åk.3' } }, vikarie: { namn: 'Wilmer' }, grupp: '3A' };
+const partialAbsence = { personal: { namn: 'Anna' }, hel_dag: false, tid_från: '10:00:00', tid_till: '16:30:00' };
+for (const end of [null, undefined, '']) {
+  assert.equal(ctx.frånvaroText({ ...partialAbsence, tid_till: end }, name => name), 'Anna (fr. 10:00)');
+}
+assert.equal(ctx.frånvaroText({ ...partialAbsence, hel_dag: true }, name => name), 'Anna');
+assert.equal(ctx.frånvaroText({ ...partialAbsence, tid_från: null }, name => name), 'Anna');
+assert.equal(ctx.frånvaroText(partialAbsence, name => name), 'Anna (10:00-16:30)');
+assert.equal(ctx.htmlCell(ctx.frånvaroText({ ...partialAbsence, tid_till: null }, name => name)), 'Anna (fr. 10:00)');
+console.log('PASS: unknown end shows start only, known end retains interval, full-day and missing start unchanged');
 assert.equal(ctx.gruppForUtskick(personShift), '3A');
 for (const group of ['3A', '4B', '3A/3B', 'FSK Blå', 'PREST fm', '3A fm; 4B em']) {
   assert.equal(ctx.utskickGruppText(ctx.gruppForUtskick({ ...personShift, grupp: group })), group);

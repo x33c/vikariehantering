@@ -351,7 +351,9 @@ function skapaUtskickNamnFormatter(frånvaro: Frånvaro[], pass: Vikariepass[], 
 
 
 function frånvaroText(f: Frånvaro, formatNamn: NamnFormatter) {
-  const tidText = f.hel_dag ? '' : ` (${tid(f.tid_från)}-${tid(f.tid_till)})`;
+  const tidText = f.hel_dag || !f.tid_från ? '' : f.tid_till
+    ? ` (${tid(f.tid_från)}-${tid(f.tid_till)})`
+    : ` (fr. ${tid(f.tid_från)})`;
   return `${formatNamn(f.personal?.namn)}${tidText}`;
 }
 
