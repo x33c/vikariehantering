@@ -524,3 +524,17 @@ tbody tr:nth-child(even) {
     max-height: calc(var(--admin-viewport-height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 5rem);
   }
 }
+.vikarie-pass-dialog .app-dialog-overlay {
+  top: var(--pass-dialog-top, 0px);
+  bottom: auto;
+  height: var(--pass-dialog-height, 100dvh);
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-bottom: env(safe-area-inset-bottom);
+  overscroll-behavior: contain;
+}
+
+.vikarie-pass-dialog .app-dialog-body {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overflow-wrap: anywhere;
+}

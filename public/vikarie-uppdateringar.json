@@ -1,6 +1,7 @@
 {
-  "uppdaterad": "2026-12-02",
+  "uppdaterad": "2026-12-11",
   "punkter": [
+    "Passdetaljer på mobilen har förbättrad rullning så att du kan nå meddelandefältet och skicka svar till admin utan att sidan bakom rullar.",
     "När admin byter vikarier mellan pass eller flyttar din bokning till ett obokat pass får du en notis i appen. Kontrollera ditt nya datum, tid och grupp under Mina pass.",
     "Under Profil finns nu Logga ut, även på mobilen. Du får bekräfta innan du loggas ut.",
     "Under Profil kan du rapportera problem och lämna förslag. Följ dina ärenden, komplettera med svar och få en notis i appen när admin återkopplar.",

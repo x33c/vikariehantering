@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { VikariePassDialog } from '../../components/VikariePassDialog';
 import { passApi, vikariApi, passmeddelandeApi, passTidsändringApi, historikApi, notisApi, passbilagaApi } from '../../lib/api';
 import { useAuth } from '../../hooks/useAuth';
 import type { Vikariepass, Vikarie, Passmeddelande, PassTidsändring, PassBilaga } from '../../types';
@@ -607,17 +608,13 @@ export default function MinaPass() {
       )}
 
       {valtPass && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 sm:items-center sm:p-4">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setValtPass(null)} />
-          <div className="relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto rounded-2xl p-4 shadow-xl sm:max-w-lg sm:p-5" style={{ background: 'var(--bg-card)' }}>
+        <VikariePassDialog onClose={() => setValtPass(null)}>
             <div className="mb-4 flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold" style={{ color: 'var(--text)' }}>Pass</h2>
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                   {formatDatum(valtPass.datum)} · {valtPass.tid_från.slice(0,5)}-{valtPass.tid_till.slice(0,5)}
                 </p>
               </div>
-              <button onClick={() => setValtPass(null)} style={{ color: 'var(--text-muted)' }}>Stäng</button>
             </div>
 
             <div className="mb-4 grid gap-2 rounded-xl px-3 py-3 text-sm" style={{ background: 'var(--bg)' }}>
@@ -786,8 +783,7 @@ export default function MinaPass() {
             >
               {sparar ? 'Skickar...' : 'Skicka meddelande'}
             </button>
-          </div>
-        </div>
+        </VikariePassDialog>
       )}
     </div>
   );
