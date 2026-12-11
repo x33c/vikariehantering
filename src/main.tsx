@@ -1,8 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
+
+// Do not initialize authentication or production API clients in the public demo.
+const App = React.lazy(() => window.location.pathname.replace(/\/$/, '') === '/demo/vikarie'
+  ? import('./pages/demo/VikarieDemo') : import('./App'));
 
 // Sätt dark mode vid sidladdning
 const sparadTema = localStorage.getItem('tema');
@@ -14,6 +17,6 @@ if (sparadTema === 'dark' || (!sparadTema && window.matchMedia('(prefers-color-s
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <ErrorBoundary><App /></ErrorBoundary>
+    <ErrorBoundary><React.Suspense fallback={<p role="status">Laddar...</p>}><App /></React.Suspense></ErrorBoundary>
   </React.StrictMode>
 );

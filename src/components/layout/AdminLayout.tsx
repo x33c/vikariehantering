@@ -274,6 +274,7 @@ export default function AdminLayout() {
           </button>
         </div>
 
+        <a href="/demo/vikarie" target="_blank" rel="noopener noreferrer" title="Visa vikariedemo" className="block shrink-0 border-t p-3 text-center text-sm font-semibold" style={{borderColor:'var(--border)',color:'var(--text)'}}>{desktop && sidopanelKollapsad ? 'Demo' : 'Vikariedemo'}</a>
         <div className="shrink-0 border-t p-3 lg:hidden" style={{ borderColor: 'var(--border)' }} data-admin-mobile-sidebar-footer>
           {!desktop && <div className="mb-2"><PushButton /></div>}
           <div className="flex items-center justify-between gap-3 rounded-2xl border px-3 py-2.5" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
