@@ -44,6 +44,37 @@ async function prepare(browser, width, height) {
   });
   return context;
 }
+async function checkShiftSelection(page, touch) {
+  const cards = page.locator('.ad-shift:visible');
+  const toggle = async (index, selected) => {
+    const card = cards.nth(index);
+    const pick = card.locator('.ad-pick');
+    await card.scrollIntoViewIfNeeded();
+    if (touch) {
+      await pick.tap();
+    } else {
+      // Enter via the card first: its hover style must not intercept the checkbox.
+      await card.locator('strong').hover();
+      const box = await pick.boundingBox();
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height / 2;
+      await page.mouse.move(x, y, { steps: 6 });
+      await page.mouse.click(x, y);
+    }
+    assert.equal(await pick.getAttribute('aria-pressed'), String(selected), 'Clicking the checkbox must toggle the shift');
+    assert.equal(await page.getByRole('dialog').count(), 0, 'Checkbox must not open shift details');
+  };
+  await toggle(0, true);
+  await toggle(1, true);
+  await page.getByText('2 markerade pass', { exact: true }).waitFor();
+  await toggle(0, false);
+  await toggle(1, false);
+  assert.equal(await page.getByText('Kopiera till fler veckor').count(), 0);
+  await cards.first().locator('.ad-shift-open').click();
+  await page.getByRole('dialog').waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
+}
 async function checkDialog(page, name) {
   const dialog = page.getByRole('dialog').last();
   await dialog.waitFor();
@@ -79,7 +110,7 @@ async function checkDialog(page, name) {
 (async () => {
   const browser = await chromium.launch({ channel: 'msedge', headless: true });
   try {
-    for (const [width, height] of [[320, 568], [390, 844], [768, 600], [1440, 500]]) {
+    for (const [width, height] of [[1440, 500], [320, 568], [390, 844], [768, 600]]) {
       const context = await prepare(browser, width, height);
       const page = await context.newPage();
       const errors = [];
@@ -90,6 +121,7 @@ async function checkDialog(page, name) {
         await page.waitForFunction(() => document.querySelector('.admin-content')?.innerText.trim().length > 15);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${route} ${width}: page overflow`);
         if (route === 'vikariepass') {
+          await checkShiftSelection(page, width < 1024);
           await page.getByRole('button', { name: /^\+ Pass$/ }).first().click();
           await page.getByRole('button', { name: /Veckopass/ }).click();
           await checkDialog(page, `week-${width}`);

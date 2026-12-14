@@ -86,12 +86,13 @@
 .ad-shift,.admin-shell .ad-absence {min-width:0;position:relative;background:var(--bg-card)!important;border:1px solid var(--border);border-radius:8px;transition:border-color .15s}
 .ad-shift:hover,.admin-shell .ad-absence:hover {border-color:var(--ad-muted)!important}
 .ad-shift[data-selected=true] {border-color:var(--accent);background:var(--ad-soft)!important}
-.ad-shift {--state:var(--text-muted)}
+.ad-shift {--state:var(--text-muted);isolation:isolate}
 .ad-shift:is([data-status=Bokat],[data-status=Bekräftat]) {--state:var(--ad-green)}
 .ad-shift:is([data-status="Ej publicerad"],[data-status="Avbokning"],[data-status="Delvis bokat"]) {--state:var(--ad-amber)}
 .ad-shift[data-status="Förfrågan"] {--state:var(--ad-info)}
 .ad-shift[data-status=Ledigt] {--state:var(--accent)}
-.ad-pick {position:absolute;top:2px;right:2px;width:36px;height:36px;display:grid;place-items:center}
+/* Keep the selector above the stacking context created by the details button's hover filter. */
+.ad-pick {position:absolute;z-index:1;top:2px;right:2px;width:36px;height:36px;display:grid;place-items:center}
 .ad-pick span {width:16px;height:16px;border:1px solid color-mix(in srgb,var(--text-muted) 50%,transparent);border-radius:5px;display:grid;place-items:center}
 .ad-pick[aria-pressed=true] span {color:var(--ad-ink);background:var(--accent);border-color:var(--accent)}
 .ad-shift-open {width:100%;text-align:left;padding:11px 12px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 4px}
