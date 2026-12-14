@@ -6,10 +6,21 @@ export interface WithdrawalRow {
   metadata: { åtgärd?: string; återbud_ids?: string[]; vikarie_id?: string; datum?: string; tid_från?: string; tid_till?: string; grupp?: string | null; vikarie_namn?: string } | null;
 }
 
+export function isPamoja(name: string) {
+  return /^pamoja\s*[123]\.?$/i.test(name.trim());
+}
+
+// Both history queries return newest first. An empty value clears an earlier name.
+export function pamojaName(rows: { pass_id: string; metadata: Record<string, unknown> | null }[], passId: string, id: string) {
+  const value = rows.find(row => row.pass_id === passId && row.metadata?.åtgärd === 'pamoja_namn' &&
+    row.metadata.vikarie_id === id)?.metadata?.vikarie_namn;
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 export function activeWithdrawals(rows: WithdrawalRow[]) {
   const hidden = new Set(rows.filter(row => row.metadata?.åtgärd === 'dolde_aterbud_i_utskick')
     .flatMap(row => row.metadata?.återbud_ids ?? []));
-  return rows.filter(row => row.metadata?.åtgärd !== 'dolde_aterbud_i_utskick' && (!row.id || !hidden.has(row.id)));
+  return rows.filter(row => row.metadata?.åtgärd !== 'pamoja_namn' && row.metadata?.åtgärd !== 'dolde_aterbud_i_utskick' && (!row.id || !hidden.has(row.id)));
 }
 
 export function withdrawalBookings(rows: WithdrawalRow[], shifts: Vikariepass[]) {
@@ -31,8 +42,12 @@ export function withdrawalBookings(rows: WithdrawalRow[], shifts: Vikariepass[])
   return [...unique.values()];
 }
 
-export function appendWithdrawnNames(staff: string, bookings: Vikariepass[], name: (id: string) => string) {
-  const ids = [...new Set(bookings.map(p => p.vikarie_id).filter((id): id is string => !!id))];
-  const names = ids.map(name).filter(Boolean).sort((a, b) => a.localeCompare(b, 'sv'));
+export function appendWithdrawnNames(staff: string, bookings: Vikariepass[], name: (id: string, passId: string) => string) {
+  const unique = new Map<string,string>();
+  for (const p of bookings) if (p.vikarie_id) {
+    const label = name(p.vikarie_id, p.id);
+    if (label) unique.set(p.vikarie_id + ':' + label, label);
+  }
+  const names = [...unique.values()].sort((a, b) => a.localeCompare(b, 'sv'));
   return [staff, names.join('\n')].filter(Boolean).join('\n\n');
 }

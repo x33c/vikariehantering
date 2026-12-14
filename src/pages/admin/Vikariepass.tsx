@@ -317,8 +317,11 @@ function notisHistorikText(metadata: Record<string, unknown>) {
   return null;
 }
 
+import { activeWithdrawals, isPamoja, pamojaName } from '../../lib/withdrawalReport';
 function historikText(h: Passhistorik, vikarier: Vikarie[] = []) {
   const metadata = h.metadata ?? {};
+  if (metadata.åtgärd === 'pamoja_namn') return metadata.vikarie_namn ? `Namn i utskicket: ${metadata.vikarie_namn} (Pamoja)` : 'Tog bort Pamoja-namnet i utskicket';
+  if (metadata.tyst_markering) return `${metadata.åtgärd === 'struken_tillfragad' ? 'Strök' : 'Ångrade strykning av'} tillfrågad vikarie i utskicket: ${metadata.vikarie_namn} (utan notis)`;
   if (metadata.åtgärd === 'bytte_vikarier_mellan_pass') {
     const oldName = metadata.tidigare_vikarie_id ? vikarier.find(v => v.id === metadata.tidigare_vikarie_id)?.namn ?? 'Tidigare vikarie' : 'Obokat';
     const newName = metadata.vikarie_id ? vikarier.find(v => v.id === metadata.vikarie_id)?.namn ?? 'Ny vikarie' : 'Obokat';
@@ -982,6 +985,36 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
     if (ok) await historikApi.skapa(pass.id, 'vikarie_bokat', { vikarie_id: valdVikarieId, vikarie_namn: valdVikarie?.namn });
   }
 
+  async function markeraTyst(id: string, namn: string, markerad: boolean) {
+    if (sparar || dagLast) return;
+    setSparar(true);
+    setFel('');
+    try {
+      const res = await historikApi.listaFörPass(pass.id);
+      if (res.error) throw res.error;
+      const rader = res.data as Passhistorik[];
+      const aktiva = markeringar(rader, id);
+      if (markerad !== Boolean(aktiva.length)) {
+        const svar = await historikApi.skapa(pass.id, 'pass_uppdaterat', {
+          åtgärd: markerad ? 'struken_tillfragad' : 'dolde_aterbud_i_utskick',
+          tid_från: pass.tid_från, tid_till: pass.tid_till, grupp: pass.grupp,
+          tyst_markering: true, vikarie_id: id, vikarie_namn: namn, datum: pass.datum,
+          ...(markerad ? {} : { återbud_ids: aktiva.map(rad => rad.id) }),
+        });
+        if (svar.error) throw svar.error;
+      }
+      await laddaHistorikFörPass();
+    } catch {
+      setFel('Kunde inte bekräfta markeringen. Öppna passet igen och kontrollera utskicket.');
+    } finally { setSparar(false); }
+  }
+
+  function markeringar(rows: Passhistorik[], id: string) {
+    return activeWithdrawals(rows.filter(h => h.pass_id === pass.id &&
+      (h.metadata?.åtgärd === 'struken_tillfragad' || h.metadata?.åtgärd === 'dolde_aterbud_i_utskick')))
+      .filter(h => h.metadata?.vikarie_id === id && (!h.metadata.datum || h.metadata.datum === pass.datum));
+  }
+
   async function registreraÅterbud() {
     if (sparar || dagLast || !pass.vikarie_id) return;
     const namn = vikarier.find(v => v.id === pass.vikarie_id)?.namn ?? 'vikarien';
@@ -1201,6 +1234,8 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
   const tillsattVikarie = vikarier.find(v => v.id === pass.vikarie_id);
   const riktadVikarie = vikarier.find(v => v.id === pass.riktad_till_vikarie_id);
   const valdVikarie = vikarier.find(v => v.id === valdVikarieId);
+  const pamoja = vikarier.find(v => v.id === (valdVikarieId || pass.vikarie_id) && isPamoja(v.namn));
+  const sparatNamn = pamoja ? pamojaName(historik, pass.id, pamoja.id) : '';
   const personalSökTerm = personalSök.trim().toLowerCase();
   const filtreradPersonal = personal
     .filter(p => {
@@ -1323,6 +1358,13 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
     : pass.frånvaro_id ? 'Kopplad' : 'Saknar frånvaro';
   const harAktivBokning = !!pass.vikarie_id && (pass.status === 'bokat' || pass.status === 'bekräftat');
   const aktivaFörfrågningar = väntandeFörfrågningar(pass);
+  const tillfrågadeIds = new Set((pass.förfrågningar ?? []).map(f => f.vikarie_id));
+  if (pass.riktad_till_vikarie_id) tillfrågadeIds.add(pass.riktad_till_vikarie_id);
+  for (const h of historik) {
+    if (h.pass_id === pass.id && h.händelse === 'vikarie_notifierat' && typeof h.metadata?.vikarie_id === 'string') {
+      tillfrågadeIds.add(h.metadata.vikarie_id);
+    }
+  }
   const harAktivFörfrågan = aktivaFörfrågningar.length > 0;
   const valdVikarieHarFörfrågan = harVäntandeFörfråganTill(pass, valdVikarieId);
   const harAvbokningsförfrågan = harAktivBokning && meddelanden.some(m => m.avsandare_roll === 'vikarie' && ärAvbokningsförfrågan(m.meddelande));
@@ -1617,6 +1659,49 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
           )}
         </section>
 
+        {pamoja && !laddar && <form key={JSON.stringify([pass.id,pamoja.id,sparatNamn])}
+          className="space-y-2" onSubmit={async e => {
+            e.preventDefault();
+            if (sparar || dagLast) return;
+            const namn = String(new FormData(e.currentTarget).get('namn') ?? '').trim().replace(/\s*\(Pamoja\)$/i, '').trim();
+            if (namn === sparatNamn) return;
+            setSparar(true);
+            setFel('');
+            try {
+              const res = await historikApi.skapa(pass.id, 'pass_uppdaterat', {
+                åtgärd: 'pamoja_namn', vikarie_id: pamoja.id, vikarie_namn: namn,
+              });
+              if (res.error) throw res.error;
+              await laddaHistorikFörPass();
+            } catch { setFel('Kunde inte spara namnet i utskicket. Försök igen.'); }
+            finally { setSparar(false); }
+          }}>
+          <label className="block text-sm font-medium">Namn i utskicket · {pamoja.namn}
+            <input name="namn" maxLength={80} defaultValue={sparatNamn} disabled={dagLast || sparar}
+              placeholder="Vikariens namn" className="mt-1 block w-full rounded-lg border px-3 py-2"
+              style={{background:'var(--input-bg)',borderColor:'var(--border)'}} />
+          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm">Sparat: {sparatNamn ? sparatNamn + ' (Pamoja)' : pamoja.namn}</span>
+            <Button type="submit" size="sm" variant="secondary" disabled={dagLast || sparar}>Spara namn</Button>
+          </div>
+        </form>}
+        {tillfrågadeIds.size > 0 && <fieldset className="space-y-2" disabled={dagLast || sparar || laddar}>
+          <legend className="text-sm font-semibold">Markera återbud i utskicket · utan notis</legend>
+          <p className="text-xs">Vikarien visas i frånvarolistan och stryks på vikarieraden.</p>
+          <p className="text-xs" style={{color:'var(--text-muted)'}}>Bokningar och förfrågningar ändras inte. En obesvarad förfrågan går fortfarande att besvara.</p>
+          {[...tillfrågadeIds].map(id => {
+            const fråga = pass.förfrågningar?.find(f => f.vikarie_id === id);
+            const namn = vikarier.find(v => v.id === id)?.namn ?? fråga?.vikarie?.namn;
+            if (!namn) return null;
+            const status = pass.vikarie_id === id ? 'Bokad' : fråga?.status === 'nej' ? 'Tackat nej' : fråga?.status === 'ja' ? 'Tackat ja' : fråga?.status === 'vantar' ? 'Väntar på svar' : 'Tillfrågad';
+            return <label key={id} className="flex items-center gap-2 py-2 text-sm">
+              <input type="checkbox" className="h-4 w-4" checked={markeringar(historik,id).length > 0}
+                onChange={e => void markeraTyst(id,namn,e.target.checked)} />
+              {namn} · {status}
+            </label>;
+          })}
+        </fieldset>}
         <section>
           <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Synlighet</p>
           <div className="grid gap-2 sm:grid-cols-2">

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { RecipientList } from '../../components/RecipientList';
 import { absencesToFollowUp, previousWorkday } from '../../lib/absenceFollowUp';
 import { frånvaroApi, passApi, vikariApi, personalApi, historikApi } from '../../lib/api';
-import { withdrawalBookings, appendWithdrawnNames, activeWithdrawals, type WithdrawalRow } from '../../lib/withdrawalReport';
+import { withdrawalBookings, appendWithdrawnNames, activeWithdrawals, isPamoja, pamojaName, type WithdrawalRow } from '../../lib/withdrawalReport';
 import { supabase } from '../../lib/supabase';
 import type { Frånvaro, Personal, Vikariepass, Vikarie } from '../../types';
 import { Button, LaddaSida, Modal, Select } from '../../components/ui';
@@ -636,6 +636,14 @@ export default function Utskick() {
   ) {
     const namnFormatter = skapaUtskickNamnFormatter(frånvaroKälla, passKälla, vikarierKälla, personalKälla);
     const vikarieMap = new Map(vikarierKälla.map((v) => [v.id, v]));
+    const namnFörPass = (passId: string, namn: string | null | undefined) => {
+      if (namn && isPamoja(namn)) {
+        const konto = vikarierKälla.find(v => v.namn === namn);
+        const person = konto && pamojaName(återbudKälla, passId, konto.id);
+        if (person) return person + ' (Pamoja)';
+      }
+      return namnFormatter.vikarieNamn(namn);
+    };
     const återbudIdag = withdrawalBookings(återbudKälla, passKälla).filter(p => p.datum === datum);
 
     if (typ === 'franvaro') {
@@ -643,16 +651,26 @@ export default function Utskick() {
         .sort(sorteraFrånvaro)
         .map((f) => frånvaroText(f, namnFormatter.personalNamn))
         .join('\n');
-      return appendWithdrawnNames(staff, återbudIdag, id => namnFormatter.vikarieNamn(vikarieMap.get(id)?.namn ?? 'Okänd vikarie'));
+      return appendWithdrawnNames(staff, återbudIdag, (id, passId) => namnFörPass(passId, vikarieMap.get(id)?.namn ?? 'Okänd vikarie'));
     }
 
     if (typ === 'vikarie') {
+      const manuella = activeWithdrawals(återbudKälla).filter(r =>
+        r.metadata?.åtgärd === 'struken_tillfragad' && r.metadata.datum === datum);
       return [
-        ...passFörDag(passKälla, datum).map(p => ({ pass: p, withdrawn: false })),
+        ...passFörDag(passKälla, datum).flatMap(p => {
+          const strukna = new Set<string | null | undefined>(manuella.filter(r => r.pass_id === p.id).map(r => r.metadata?.vikarie_id));
+          if (p.vikarie_id && strukna.has(p.vikarie_id)) return [];
+          return [{ pass: {
+            ...p,
+            riktad_till_vikarie_id: strukna.has(p.riktad_till_vikarie_id) ? null : p.riktad_till_vikarie_id,
+            förfrågningar: p.förfrågningar?.filter(f => !strukna.has(f.vikarie_id)),
+          }, withdrawn: false }];
+        }),
         ...återbudIdag.map(p => ({ pass: p, withdrawn: true })),
       ]
         .sort((a, b) => sorteraPass(a.pass, b.pass))
-        .map(({ pass: p, withdrawn }) => `${withdrawn ? 'Återbud: ' : ''}${vikarieText(p, namnFormatter.vikarieNamn, vikarieMap)}`)
+        .map(({ pass: p, withdrawn }) => `${withdrawn ? 'Återbud: ' : ''}${vikarieText(p, name => namnFörPass(p.id, name), vikarieMap)}`)
         .join('\n\n');
     }
 
