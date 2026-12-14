@@ -20,15 +20,28 @@
   touch-action: manipulation;
 }
 
+/* Capture two fully painted themes instead of fading each text/background pair. */
+html.theme-changing *,
+html.theme-changing *::before,
+html.theme-changing *::after {
+  transition: none !important;
+}
+
+html.theme-changing::view-transition-old(root),
+html.theme-changing::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  html.theme-changing,
-  html.theme-changing *,
-  html.theme-changing *::before,
-  html.theme-changing *::after {
-    transition: background-color 240ms ease-out, color 240ms ease-out,
-      border-color 240ms ease-out, box-shadow 240ms ease-out,
-      fill 240ms ease-out, stroke 240ms ease-out !important;
+  html.theme-changing::view-transition-new(root) {
+    animation: theme-reveal 420ms cubic-bezier(.25,.65,.25,1) both;
   }
+}
+
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
 }
 
 @layer base {
