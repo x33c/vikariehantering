@@ -1,3 +1,5 @@
+import { ExternalLink } from 'lucide-react';
+
 const SCHEMA_URL =
   import.meta.env.VITE_SCHEMA_URL ??
   'https://web.skola24.se/timetable/timetable-viewer/sundbyberg.skola24.se/Ursvikskolan/';
@@ -11,7 +13,7 @@ export default function Schema() {
             Schema
           </h1>
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-            Öppnar schemat i appen när webbsidan tillåter det.
+            Ursvikskolan · Skola24
           </p>
         </div>
 
@@ -22,18 +24,18 @@ export default function Schema() {
           className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white"
           style={{ background: 'var(--blue)' }}
         >
-          Öppna i ny flik
+          <ExternalLink size={16} className="mr-2"/>Öppna i ny flik
         </a>
       </div>
 
       <div
-        className="min-h-[70dvh] flex-1 overflow-hidden rounded-2xl border"
+        className="flex flex-1 overflow-hidden rounded-lg border"
         style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}
       >
         <iframe
           title="Schema"
           src={SCHEMA_URL}
-          className="h-[78dvh] w-full border-0"
+          className="min-h-[60dvh] w-full flex-1 border-0"
           loading="lazy"
         />
       </div>

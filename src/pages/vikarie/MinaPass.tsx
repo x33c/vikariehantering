@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Archive, ChevronLeft, ChevronRight, MessageSquare, Paperclip } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { VikariePassDialog } from '../../components/VikariePassDialog';
 import { passApi, vikariApi, passmeddelandeApi, passTidsändringApi, historikApi, notisApi, passbilagaApi } from '../../lib/api';
 import { useAuth } from '../../hooks/useAuth';
 import type { Vikariepass, Vikarie, Passmeddelande, PassTidsändring, PassBilaga } from '../../types';
-import { PASS_STATUS_COLORS, PASS_STATUS_LABELS } from '../../types';
+import { PASS_STATUS_LABELS } from '../../types';
 import { visaGruppInfo, visaKommentar, visaKortNamn } from '../../lib/display';
 
 function idagIso() {
@@ -115,70 +116,18 @@ function PassKort({
   const förfrågan = ärFörfrågan(pass, vikarieId);
 
   return (
-    <button
-      onClick={onClick}
-      className="w-full rounded-2xl border p-4 text-left shadow-sm transition hover:opacity-90"
-      style={{
-        background: förfrågan ? 'color-mix(in srgb, var(--blue) 8%, var(--bg-card))' : 'var(--bg-card)',
-        borderColor: förfrågan ? 'var(--blue)' : 'var(--border)',
-      }}
-    >
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-semibold capitalize" style={{ color: 'var(--text)' }}>
-            {formatDatum(pass.datum)}
-          </p>
-          <p className="mt-1 text-2xl font-semibold" style={{ color: 'var(--text)' }}>
-            {pass.tid_från.slice(0, 5)}-{pass.tid_till.slice(0, 5)}
-          </p>
-        </div>
-        <span
-          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium ${förfrågan ? '' : PASS_STATUS_COLORS[pass.status]}`}
-          style={förfrågan ? { background: 'color-mix(in srgb, var(--blue) 18%, transparent)', color: 'var(--blue)' } : undefined}
-        >
-          {förfrågan ? 'Förfrågan' : PASS_STATUS_LABELS[pass.status]}
-        </span>
-      </div>
-
-      <div className="grid gap-2 rounded-xl px-3 py-3 text-sm" style={{ background: 'var(--bg)' }}>
-        {pass.personal?.namn && (
-          <div className="flex justify-between gap-3">
-            <span style={{ color: 'var(--text-muted)' }}>Vikarierar för</span>
-            <span className="text-right font-semibold" style={{ color: 'var(--text)' }}>
-              {visaKortNamn(pass.personal?.namn)}
-            </span>
-          </div>
-        )}
-        <div className="flex items-start justify-between gap-3">
-          <span className="shrink-0" style={{ color: 'var(--text-muted)' }}>{gruppInfo.etikett}</span>
-          <span className="whitespace-pre-line text-right font-semibold" style={{ color: 'var(--text)' }}>
-            {gruppInfo.text}
-          </span>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap gap-2 text-xs">
-        {förfrågan && (
-          <span className="rounded-full px-2.5 py-1 font-medium" style={{ background: 'color-mix(in srgb, var(--blue) 16%, transparent)', color: 'var(--blue)' }}>
-            Personlig förfrågan
-          </span>
-        )}
-        {kommentar && (
-          <span className="rounded-full px-2.5 py-1 font-medium" style={{ background: 'var(--hover)', color: 'var(--text-muted)' }}>
-            Kommentar
-          </span>
-        )}
-        {meddelanden > 0 && (
-          <span className="rounded-full px-2.5 py-1 font-medium" style={{ background: 'color-mix(in srgb, var(--blue) 16%, transparent)', color: 'var(--blue)' }}>
-            {meddelanden} från admin
-          </span>
-        )}
-        {(pass.bilagor?.length ?? 0) > 0 && (
-          <span className="rounded-full px-2.5 py-1 font-medium" style={{ background: 'var(--hover)', color: 'var(--text-muted)' }}>
-            {pass.bilagor?.length} bilaga{pass.bilagor?.length === 1 ? '' : 'or'}
-          </span>
-        )}
-      </div>
+    <button onClick={onClick} className="vp-booking">
+      <span className="flex items-center justify-between gap-2">
+        <strong className="text-xl">{pass.tid_från.slice(0,5)}–{pass.tid_till.slice(0,5)}</strong>
+        <span className="vp-tag">{förfrågan ? 'Förfrågan' : PASS_STATUS_LABELS[pass.status]}</span>
+      </span>
+      <span className="mt-2 block text-sm">{gruppInfo.text}{pass.personal?.namn && ' · För ' + visaKortNamn(pass.personal.namn)}</span>
+      <span className="vp-meta">
+        {kommentar && <span>Kommentar</span>}
+        {meddelanden > 0 && <span><MessageSquare size={15}/>{meddelanden} från admin</span>}
+        {!!pass.bilagor?.length && <span><Paperclip size={15}/>{pass.bilagor.length}</span>}
+        <ChevronRight className="ml-auto" size={18}/>
+      </span>
     </button>
   );
 }
@@ -228,11 +177,12 @@ export default function MinaPass() {
         .sort((a, b) => passNyckel(a).localeCompare(passNyckel(b)));
 
       setPass(await passbilagaApi.kopplaTillPass(mina));
-      const förstaVisadePass = mina.find(p => !ärPassPasserat(p)) ?? mina[0];
+      const förstaVisadePass = mina.find(p => !ärPassPasserat(p) && p.vikarie_id === vikarie.id && ['bokat','bekräftat'].includes(p.status))
+        ?? mina.find(p => !ärPassPasserat(p)) ?? mina[0];
       if (förstaVisadePass) {
         setValdDatum(förstaVisadePass.datum);
         setKalenderDatum(förstaVisadePass.datum);
-        setVisaValdaDagensPass(false);
+        setVisaValdaDagensPass(true);
       }
 
       const antal = await Promise.all(mina.map(async p => {
@@ -412,25 +362,20 @@ export default function MinaPass() {
     return acc;
   }, {});
   const valdaDagensPass = passPerDatum[valdDatum] ?? [];
+  const följandePass = kommandeBokade.filter(p => p.datum > valdDatum).slice(0, 3);
   const dagensDatum = idagIso();
 
   function väljMånad(nästaMånad: string) {
     setKalenderDatum(nästaMånad);
     const förstaPassIMånaden = kalenderPass.find(p => p.datum.startsWith(nästaMånad.slice(0, 7)));
     setValdDatum(förstaPassIMånaden?.datum ?? `${nästaMånad.slice(0, 7)}-01`);
-    setVisaValdaDagensPass(false);
+    setVisaValdaDagensPass(!!förstaPassIMånaden);
   }
 
   return (
     <div className="mx-auto w-full max-w-3xl overflow-x-hidden p-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:p-6">
-      <div className="mb-4 rounded-2xl border p-4 sm:p-5" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Mina pass</p>
-            <h1 className="mt-1 text-2xl font-semibold" style={{ color: 'var(--text)' }}>
-              {kommandeBokade.length > 0 ? `${kommandeBokade.length} kommande pass` : 'Inga kommande pass'}
-            </h1>
-          </div>
+      <div className="vp-intro flex items-center justify-between gap-3">
+          <h1>Mina pass</h1>
           {tidigare.length > 0 && (
             <button
               type="button"
@@ -442,15 +387,11 @@ export default function MinaPass() {
                 background: visaTidigare ? 'color-mix(in srgb, var(--blue) 10%, transparent)' : 'transparent',
               }}
             >
-              {visaTidigare ? 'Visar arkiv' : 'Arkiv'}
+              <Archive size={16} className="inline"/> {visaTidigare ? 'Visar arkiv' : 'Arkiv'}
             </button>
           )}
-        </div>
-        <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>
-          Tryck på en dag i kalendern för att se pass och förfrågningar.
-        </p>
       </div>
-
+      <div className="vp-planner">
       <section className="mb-4 rounded-2xl border p-3 sm:p-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <div className="mb-3 flex items-center justify-between gap-2">
           <button
@@ -460,7 +401,7 @@ export default function MinaPass() {
             aria-label="Föregående månad"
             style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
           >
-            ‹
+            <ChevronLeft size={18}/>
           </button>
           <div className="text-center">
             <h2 className="text-base font-semibold capitalize" style={{ color: 'var(--text)' }}>{månadstitel(kalenderDatum)}</h2>
@@ -477,7 +418,7 @@ export default function MinaPass() {
             aria-label="Nästa månad"
             style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
           >
-            ›
+            <ChevronRight size={18}/>
           </button>
         </div>
 
@@ -503,7 +444,9 @@ export default function MinaPass() {
                   setValdDatum(datum);
                   setVisaValdaDagensPass((passPerDatum[datum] ?? []).length > 0);
                 }}
-                className="relative aspect-square rounded-xl border text-sm font-semibold transition disabled:opacity-0"
+                aria-pressed={vald}
+                aria-label={datum ? formatDatum(datum) + (harBokat ? ', bokat' : '') + (harFörfrågan ? ', förfrågan' : '') : undefined}
+                className="vp-day relative aspect-square rounded-xl border text-sm font-semibold transition disabled:opacity-0"
                 style={{
                   background: vald
                     ? 'var(--blue)'
@@ -532,13 +475,14 @@ export default function MinaPass() {
             );
           })}
         </div>
+        <div className="vp-key"><span>Bokat</span><span>Förfrågan</span></div>
       </section>
 
       {kalenderPass.length > 0 && (
-        <section className="mb-6 rounded-2xl border p-3 sm:p-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+        <section className="vp-agenda">
           <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold capitalize" style={{ color: 'var(--text)' }}>{kortDatum(valdDatum)}</h2>
+            <h2 className="text-sm font-semibold capitalize" style={{ color: 'var(--text)' }}>{formatDatum(valdDatum)}</h2>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
               {valdaDagensPass.length > 0
                 ? `${valdaDagensPass.filter(p => !ärFörfrågan(p, minVikarie?.id)).length} pass · ${valdaDagensPass.filter(p => ärFörfrågan(p, minVikarie?.id)).length} förfrågningar`
@@ -582,7 +526,7 @@ export default function MinaPass() {
             </p>
           </div>
         ) : visaValdaDagensPass ? (
-          <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          <div className="mt-3 grid gap-3">
             {valdaDagensPass.map(p => (
               <PassKort
                 key={p.id}
@@ -598,25 +542,33 @@ export default function MinaPass() {
             Passlistan är dold. Tryck på Visa pass för detaljer.
           </p>
         )}
+        {!visaTidigare && följandePass.length > 0 && (
+          <div className="vp-upcoming">
+            <h3>Kommande bokningar</h3>
+            {följandePass.map(p => (
+              <button key={p.id} onClick={() => öppnaPass(p)}>
+                <span>{kortDatum(p.datum)}</span>
+                <span>{p.tid_från.slice(0,5)}–{p.tid_till.slice(0,5)}</span>
+                <span>{visaGruppInfo([p.grupp]).text}</span>
+                <ChevronRight size={16}/>
+              </button>
+            ))}
+          </div>
+        )}
         </section>
       )}
 
+      </div>
       {tidigare.length > 0 && !visaTidigare && (
         <p className="mb-4 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-          {tidigare.length} tidigare pass finns i arkivet.
+          {tidigare.length} tidigare pass i arkivet
         </p>
       )}
 
       {valtPass && (
         <VikariePassDialog onClose={() => setValtPass(null)}>
-            <div className="mb-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  {formatDatum(valtPass.datum)} · {valtPass.tid_från.slice(0,5)}-{valtPass.tid_till.slice(0,5)}
-                </p>
-              </div>
-            </div>
-
+            <h2 className="mb-1 font-semibold capitalize">{formatDatum(valtPass.datum)}</h2>
+            <p className="mb-4 text-2xl font-bold">{valtPass.tid_från.slice(0,5)}–{valtPass.tid_till.slice(0,5)}</p>
             <div className="mb-4 grid gap-2 rounded-xl px-3 py-3 text-sm" style={{ background: 'var(--bg)' }}>
               {valtPass.personal?.namn && (
                 <div className="flex justify-between gap-3">
@@ -753,6 +705,7 @@ export default function MinaPass() {
               )}
             </section>
 
+            <h3 className="mb-2 font-semibold">Meddelanden</h3>
             <div className="mb-4 space-y-2">
               {meddelanden.length === 0 ? (
                 <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Inga meddelanden ännu.</p>

@@ -5,6 +5,9 @@ import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import type { Vikariepass, Vikarie, PassBilaga } from '../../types';
 import { visaGruppInfo, visaKortNamn } from '../../lib/display';
 
+import { Link } from 'react-router-dom';
+import { ArrowRight, Check, X, UsersRound, UserRound, CalendarCheck2 } from 'lucide-react';
+
 interface Passgrupp {
   personal_id: string;
   personalNamn: string;
@@ -140,61 +143,26 @@ function PassKort({
   const gruppInfo = visaGruppInfo(grupp.pass.map(p => p.grupp));
   const bilagor = grupp.pass.flatMap(p => p.bilagor ?? []);
 
+  const datum = new Date(`${grupp.datum}T12:00:00`);
+  const byte = grupp.riktad && grupp.pass.some(p => p.vikarie_id);
   return (
-    <article
-      className="rounded-2xl border p-4 shadow-sm"
-      style={{
-        background: grupp.riktad ? 'color-mix(in srgb, var(--blue) 7%, var(--bg-card))' : 'var(--bg-card)',
-        borderColor: grupp.riktad ? 'var(--blue)' : 'var(--border)',
-      }}
-    >
-      <div className="mb-4 flex items-start justify-between gap-3">
+    <article className="vp-offer">
+      <div className="vp-offer-head">
+        <time dateTime={grupp.datum}>
+          <span>{datum.toLocaleDateString('sv-SE',{month:'short'}).replace('.', '')}</span>
+          {datum.getDate()}
+        </time>
         <div>
-          <p className="text-sm font-semibold capitalize" style={{ color: 'var(--text)' }}>
-            {new Date(`${grupp.datum}T12:00:00`).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })}
-          </p>
-          <p className="mt-1 text-2xl font-semibold" style={{ color: 'var(--text)' }}>{tidFrån}-{tidTill}</p>
-        </div>
-        <span className="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold"
-          style={{
-            background: grupp.riktad ? 'color-mix(in srgb, var(--blue) 18%, transparent)' : 'var(--hover)',
-            color: grupp.riktad ? 'var(--blue)' : 'var(--text-muted)',
-          }}>
-          {grupp.riktad ? 'Förfrågan' : 'Ledigt'}
-        </span>
-      </div>
-
-      {grupp.riktad && (
-        <div
-          className="mb-4 rounded-xl border px-3 py-3 text-sm"
-          style={{
-            background: 'color-mix(in srgb, var(--blue) 10%, var(--bg-card))',
-            borderColor: 'color-mix(in srgb, var(--blue) 45%, var(--border))',
-          }}
-        >
-          <p className="font-semibold" style={{ color: 'var(--text)' }}>
-            {grupp.pass.some(p => p.vikarie_id) ? 'Förfrågan om vikariebyte' : 'Personlig förfrågan'}
-          </p>
-          <p className="mt-1 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-            {grupp.pass.some(p => p.vikarie_id)
-              ? 'När du tackar ja tar du över det redan bemannade passet och blir bokad. Tackar du nej behålls den tidigare bokningen.'
-              : 'När du tackar ja blir du bokad på passet. Fler vikarier kan ha fått samma förfrågan.'}
-          </p>
-        </div>
-      )}
-
-      <div className="mb-4 grid gap-2 rounded-xl px-3 py-3 text-sm" style={{ background: 'var(--bg)' }}>
-        {grupp.personalNamn !== 'Okänd personal' && grupp.personalNamn !== 'Fristående pass' && (
-          <div className="flex justify-between gap-3">
-            <span style={{ color: 'var(--text-muted)' }}>Vikarierar för</span>
-            <span className="text-right font-semibold" style={{ color: 'var(--text)' }}>{grupp.personalNamn}</span>
-          </div>
-        )}
-        <div className="flex items-start justify-between gap-3">
-          <span className="shrink-0" style={{ color: 'var(--text-muted)' }}>{gruppInfo.etikett}</span>
-          <span className="whitespace-pre-line text-right font-semibold" style={{ color: 'var(--text)' }}>{gruppInfo.text}</span>
+          <p className="vp-muted capitalize">{datum.toLocaleDateString('sv-SE',{weekday:'long'})}</p>
+          <strong>{tidFrån}-{tidTill}</strong>
         </div>
       </div>
+      <div className="vp-meta">
+        <span><UsersRound size={16}/>{gruppInfo.text}</span>
+        {!['Okänd personal','Fristående pass'].includes(grupp.personalNamn) &&
+          <span><UserRound size={16}/>För {grupp.personalNamn}</span>}
+      </div>
+      {byte && <p className="vp-swap"><strong>Vikariebyte.</strong> Tackar du ja tar du över passet. Vid nej behålls den tidigare bokningen.</p>}
 
       {bilagor.length > 0 && (
         <div className="mb-4 rounded-xl border px-3 py-3 text-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
@@ -216,17 +184,17 @@ function PassKort({
         </div>
       )}
 
-      <div className={secondaryText ? 'grid gap-2 sm:grid-cols-2' : ''}>
+      <div className="vp-actions">
         <button type="button" onClick={onKlick} disabled={disabled}
           className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
           style={{ background: 'var(--blue)' }}>
-          {knappText}
+          <Check size={17}/>{knappText}
         </button>
         {secondaryText && onSecondary && (
           <button type="button" onClick={onSecondary} disabled={disabled}
             className="w-full rounded-xl border px-4 py-3 text-sm font-semibold transition disabled:opacity-50"
             style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>
-            {secondaryText}
+            <X size={17}/>{secondaryText}
           </button>
         )}
       </div>
@@ -236,6 +204,7 @@ function PassKort({
 
 export default function LedigaPass() {
   const { användare } = useAuth();
+  const [nästa, setNästa] = useState<Vikariepass>();
   const [förfrågningar, setFörfrågningar] = useState<Vikariepass[]>([]);
   const [ledigaPass, setLedigaPass] = useState<Vikariepass[]>([]);
   const [minVikarie, setMinVikarie] = useState<Vikarie | null>(null);
@@ -269,6 +238,8 @@ export default function LedigaPass() {
     const alla = (pRes.data ?? []) as Vikariepass[];
     const aktiva = alla.filter((p) => !ärPassPasserat(p) && !doldaPassIds.has(p.id));
 
+    setNästa(aktiva.filter(p => p.vikarie_id === vikarie.id && ['bokat','bekräftat'].includes(p.status))
+      .sort((a,b) => a.datum.localeCompare(b.datum) || a.tid_från.localeCompare(b.tid_från))[0]);
     setFörfrågningar(await passbilagaApi.kopplaTillPass(
       aktiva.filter((p) => p.vikarie_id !== vikarie.id && harVäntandeFörfrågan(p, vikarie.id))
     ));
@@ -438,20 +409,19 @@ export default function LedigaPass() {
 
   return (
     <div className="mx-auto w-full max-w-3xl overflow-x-hidden p-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:p-6">
-      <div className="mb-5 rounded-2xl border p-4 sm:p-5" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{förstaNamn ? `Hej ${förstaNamn}` : 'Vikarie'}</p>
-        <h1 className="mt-1 text-2xl font-semibold" style={{ color: 'var(--text)' }}>Pass</h1>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <div className="rounded-xl px-3 py-2" style={{ background: 'var(--bg)' }}>
-            <p className="text-2xl font-semibold" style={{ color: 'var(--text)' }}>{förfrågningsGrupper.length}</p>
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Förfrågningar</p>
-          </div>
-          <div className="rounded-xl px-3 py-2" style={{ background: 'var(--bg)' }}>
-            <p className="text-2xl font-semibold" style={{ color: 'var(--text)' }}>{ledigaGrupper.length}</p>
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Lediga pass</p>
-          </div>
-        </div>
+      <div className="vp-intro">
+        <p className="vp-muted capitalize">{new Date().toLocaleDateString('sv-SE',{weekday:'long', day:'numeric', month:'long'})}</p>
+        <h1>{förstaNamn ? `Hej, ${förstaNamn}!` : 'Pass'}</h1>
       </div>
+      {minVikarie && nästa && <Link className="vp-next" to="/vikarie/mina-pass">
+        <CalendarCheck2 size={26}/>
+        <div className="min-w-0">
+          <span>Nästa bokade pass</span>
+          <strong>{new Date(nästa.datum+'T12:00:00').toLocaleDateString('sv-SE',{weekday:'short',day:'numeric',month:'short'})} · {nästa.tid_från.slice(0,5)}–{nästa.tid_till.slice(0,5)}</strong>
+          <p>{visaGruppInfo([nästa.grupp]).text}{nästa.personal?.namn && ' · ' + visaKortNamn(nästa.personal.namn)}</p>
+        </div>
+        <ArrowRight className="ml-auto" size={20}/>
+      </Link>}
 
       {bekräftelse && (
         <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800">
@@ -475,7 +445,7 @@ export default function LedigaPass() {
           <div>
             <h2 className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Förfrågningar</h2>
             <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-              Pass som admin har skickat direkt till dig.
+              Ett ja bokar dig direkt. Fler kan ha fått samma fråga.
             </p>
           </div>
           <span className="rounded-full px-2.5 py-1 text-xs font-medium" style={{ background: 'var(--hover)', color: 'var(--text-muted)' }}>
@@ -488,7 +458,7 @@ export default function LedigaPass() {
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Inga riktade förfrågningar just nu.</p>
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="vp-offers">
             {förfrågningsGrupper.map(grupp => (
               <PassKort
                 key={`${grupp.personal_id}_${grupp.datum}_förfrågan`}
@@ -518,7 +488,7 @@ export default function LedigaPass() {
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Inga lediga pass just nu. Bokade pass finns under Mina pass.</p>
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="vp-offers">
             {ledigaGrupper.map(grupp => (
               <PassKort
                 key={`${grupp.personal_id}_${grupp.datum}_ledig`}

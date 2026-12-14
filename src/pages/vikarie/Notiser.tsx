@@ -5,6 +5,8 @@ import { notisApi, vikariApi } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import type { Notis, Vikarie } from '../../types';
 
+import { Mail, Trash2 } from 'lucide-react';
+
 type VikarieNotis = Notis & {
   pass?: {
     datum?: string | null;
@@ -158,7 +160,7 @@ export default function VikarieNotiser() {
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold" style={{ color: 'var(--text)' }}>Notiser</h1>
-          <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>Meddelanden och uppdateringar från admin.</p>
+          <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>{notiser.length} {notiser.length === 1 ? 'meddelande' : 'meddelanden'} från admin</p>
         </div>
         {notiser.length > 0 && (
           <button
@@ -186,7 +188,7 @@ export default function VikarieNotiser() {
           Du har inga notiser ännu.
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="vp-inbox">
           {notiser.map((notis) => {
             const detaljer = passDetaljer(notis);
 
@@ -197,7 +199,8 @@ export default function VikarieNotiser() {
                 onClick={() => öppna(notis)}
                 className="min-w-0 flex-1 rounded-l-xl px-4 py-3 text-left transition-colors hover:bg-[var(--hover)]"
               >
-                <div className="flex items-start justify-between gap-3">
+                <Mail className="vp-mail" size={18}/>
+                <div className="flex flex-wrap items-start justify-between gap-1">
                   <span className="font-semibold" style={{ color: 'var(--text)' }}>{notis.ämne ?? 'Meddelande'}</span>
                   <span className="shrink-0 text-xs" style={{ color: 'var(--text-subtle)' }}>{formatTid(notis.created_at)}</span>
                 </div>
@@ -222,9 +225,7 @@ export default function VikarieNotiser() {
                 title="Ta bort"
               >
                 {raderarId === notis.id ? '...' : (
-                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5" />
-                  </svg>
+                  <Trash2 size={17}/>
                 )}
               </button>
             </div>

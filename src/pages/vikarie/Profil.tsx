@@ -4,6 +4,8 @@ import { vikariApi } from '../../lib/api';
 import { useAuth } from '../../hooks/useAuth';
 import type { Vikarie } from '../../types';
 
+import { MessageSquareText, ChevronRight } from 'lucide-react';
+
 function LogoutLink() {
   return <Link to="/vikarie/logga-ut" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border px-4 py-2 text-sm font-semibold" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>Logga ut</Link>;
 }
@@ -66,20 +68,23 @@ export default function Profil() {
         <h1 className="text-xl font-semibold" style={{ color: 'var(--text)' }}>Profil & kontakt</h1>
         <LogoutLink />
       </div>
-      <Link to="/vikarie/feedback" className="mb-5 inline-block rounded-md border px-3 py-2 text-sm font-medium" style={{ borderColor: 'var(--border)', color: 'var(--blue)' }}>Rapportera problem / lämna förslag</Link>
+      <div className="vp-identity">
+        <span>{vikarie.namn.trim().split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</span>
+        <div><strong>{vikarie.namn}</strong><p className="vp-muted">Vikarie</p></div>
+      </div>
       {fel && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{fel}</p>}
       {sparat && <p className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">Uppgifterna är sparade.</p>}
 
-      <div className="w-full max-w-md space-y-4">
+      <div className="vp-profile space-y-4">
         {[
           { label: 'Namn', key: 'namn', type: 'text' },
           { label: 'E-postadress', key: 'epost', type: 'email' },
           { label: 'Telefonnummer', key: 'telefon', type: 'text' },
         ].map(({ label, key, type }) => (
           <div key={key} className="flex flex-col gap-1">
-            <label className="text-sm font-medium" style={{ color: 'var(--text)' }}>{label}</label>
+            <label htmlFor={key} className="text-sm font-medium" style={{ color: 'var(--text)' }}>{label}</label>
             <input
-              type={type}
+              id={key} type={type}
               value={(vikarie as any)[key] ?? ''}
               onChange={e => setVikarie({ ...vikarie, [key]: e.target.value })}
               className="rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -90,10 +95,11 @@ export default function Profil() {
 
 
         <button onClick={spara} disabled={sparar}
-          className="w-full rounded-md bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 sm:w-auto">
+          className="vp-save">
           {sparar ? 'Sparar...' : 'Spara uppgifter'}
         </button>
       </div>
+      <Link to="/vikarie/feedback" className="vp-feedback"><MessageSquareText size={20}/>Rapportera problem / lämna förslag<ChevronRight className="ml-auto" size={18}/></Link>
     </div>
   );
 }

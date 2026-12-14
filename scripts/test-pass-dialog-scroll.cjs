@@ -37,6 +37,7 @@ const assert = require('node:assert/strict');
       const errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.goto('http://127.0.0.1:5178/vikarie/mina-pass');
+      await page.getByRole('button',{name:'Dölj',exact:true}).click();
       await page.getByRole('button',{name:'Visa pass',exact:true}).click();
       await page.getByRole('button').filter({hasText:'Testperson'}).click();
       const dialog=page.getByRole('dialog',{name:'Pass',exact:true});

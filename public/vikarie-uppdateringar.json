@@ -1,6 +1,7 @@
 {
-  "uppdaterad": "2026-12-11",
+  "uppdaterad": "2026-12-14",
   "punkter": [
+    "På startsidan ser du nästa bokade pass. Under Mina pass visas kalendern, passen för vald dag och kommande bokningar. Mobilmenyn har fem fasta flikar och Logga ut finns under Profil.",
     "Du kan prova förfrågningar, bokade pass, meddelanden och tidsförslag utan inloggning i vikariedemon på /demo/vikarie. Alla uppgifter är påhittade och inget skickas till skolan.",
     "Passdetaljer på mobilen har förbättrad rullning så att du kan nå meddelandefältet och skicka svar till admin utan att sidan bakom rullar.",
     "När admin byter vikarier mellan pass eller flyttar din bokning till ett obokat pass får du en notis i appen. Kontrollera ditt nya datum, tid och grupp under Mina pass.",

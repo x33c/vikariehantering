@@ -4,6 +4,8 @@ import { useAuth } from '../../hooks/useAuth';
 import type { Vikarie, VikarieTillgänglighet } from '../../types';
 import { VECKODAG_LABELS } from '../../types';
 
+import { Plus, CalendarDays, Repeat2, Pencil, Trash2 } from 'lucide-react';
+
 type Typ = 'specifikt' | 'återkommande';
 
 const tomForm = {
@@ -204,7 +206,7 @@ export default function Tillganglighet() {
       <div className="mb-5">
         <h1 className="text-xl font-semibold" style={{ color: 'var(--text)' }}>Tillgänglighet</h1>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-          Lägg in när du kan eller inte kan arbeta.
+          {specifika.length} specifika datum · {återkommande.length} återkommande dagar
         </p>
       </div>
 
@@ -220,7 +222,7 @@ export default function Tillganglighet() {
           className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white sm:w-auto"
           style={{ background: 'var(--blue)' }}
         >
-          Lägg till tillgänglighet
+          <Plus className="inline" size={18}/> Lägg till tillgänglighet
         </button>
       </div>
 
@@ -229,77 +231,28 @@ export default function Tillganglighet() {
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Ingen tillgänglighet registrerad.</p>
         </div>
       ) : (
-        <div className="space-y-6">
-          <section>
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Specifika datum</h2>
-              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{specifika.length}</span>
-            </div>
-            <div className="space-y-2">
-              {specifika.length === 0 ? (
-                <p className="rounded-xl border border-dashed p-4 text-sm" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Inga datum ännu.</p>
-              ) : specifika.map(t => {
-                const { dag, tid, vecka } = formatRad(t);
-                return (
-                  <article key={t.id} className="min-w-0 rounded-xl border p-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                    <div className="flex min-w-0 flex-col gap-3 min-[380px]:flex-row min-[380px]:items-start min-[380px]:justify-between">
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{dag}</p>
-                        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{tid}</p>
-                        {vecka && <p className="text-xs" style={{ color: 'var(--text-subtle)' }}>{vecka}</p>}
-                      </div>
-                      <span className="self-start whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold" style={{
-                        background: t.tillgänglig ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)',
-                        color: t.tillgänglig ? '#22c55e' : '#ef4444',
-                      }}>
-                        {t.tillgänglig ? 'Tillgänglig' : 'Inte tillgänglig'}
-                      </span>
-                    </div>
-                    {t.anteckning && <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>{t.anteckning}</p>}
-                    <div className="mt-3 flex gap-3">
-                      <button onClick={() => öppnaRedigera(t)} className="text-xs font-medium" style={{ color: 'var(--blue)' }}>Redigera</button>
-                      <button onClick={() => setRaderaId(t.id)} className="text-xs font-medium" style={{ color: 'var(--danger)' }}>Ta bort</button>
-                    </div>
-                  </article>
-                );
+        <div className="vp-availability">
+          {[specifika, återkommande].map((rows,index) => (
+            <section key={index}>
+              <h2>{index ? <Repeat2 size={18}/> : <CalendarDays size={18}/>}
+                {index ? 'Återkommande' : 'Specifika datum'}
+              </h2>
+              {!rows.length && <p className="vp-muted py-4">{index ? 'Inga återkommande dagar ännu.' : 'Inga datum ännu.'}</p>}
+              {rows.map(t => {
+                const {dag,tid,vecka} = formatRad(t);
+                return <article key={t.id} className="vp-slot" data-available={t.tillgänglig}>
+                  <div className="min-w-0">
+                    <p className="font-semibold capitalize">{dag}</p>
+                    <p className="vp-muted">{tid}{vecka && ' · ' + vecka}</p>
+                    <span>{t.tillgänglig ? 'Tillgänglig' : 'Inte tillgänglig'}</span>
+                    {t.anteckning && <p className="vp-muted">{t.anteckning}</p>}
+                  </div>
+                  <button title="Redigera" aria-label={'Redigera ' + dag} onClick={() => öppnaRedigera(t)}><Pencil size={17}/></button>
+                  <button title="Ta bort" aria-label={'Ta bort ' + dag} onClick={() => setRaderaId(t.id)}><Trash2 size={17}/></button>
+                </article>;
               })}
-            </div>
-          </section>
-
-          <section>
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Återkommande</h2>
-              <span className="text-xs" style={{ color: 'var(--text-muted)' }}>{återkommande.length}</span>
-            </div>
-            <div className="space-y-2">
-              {återkommande.length === 0 ? (
-                <p className="rounded-xl border border-dashed p-4 text-sm" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Inga återkommande dagar ännu.</p>
-              ) : återkommande.map(t => {
-                const { dag, tid } = formatRad(t);
-                return (
-                  <article key={t.id} className="min-w-0 rounded-xl border p-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-                    <div className="flex min-w-0 flex-col gap-3 min-[380px]:flex-row min-[380px]:items-start min-[380px]:justify-between">
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{dag}</p>
-                        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{tid}</p>
-                      </div>
-                      <span className="self-start whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold" style={{
-                        background: t.tillgänglig ? 'rgba(34,197,94,0.14)' : 'rgba(239,68,68,0.14)',
-                        color: t.tillgänglig ? '#22c55e' : '#ef4444',
-                      }}>
-                        {t.tillgänglig ? 'Tillgänglig' : 'Inte tillgänglig'}
-                      </span>
-                    </div>
-                    {t.anteckning && <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>{t.anteckning}</p>}
-                    <div className="mt-3 flex gap-3">
-                      <button onClick={() => öppnaRedigera(t)} className="text-xs font-medium" style={{ color: 'var(--blue)' }}>Redigera</button>
-                      <button onClick={() => setRaderaId(t.id)} className="text-xs font-medium" style={{ color: 'var(--danger)' }}>Ta bort</button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
+            </section>
+          ))}
         </div>
       )}
 
@@ -322,7 +275,7 @@ export default function Tillganglighet() {
                   className="py-2.5 text-sm font-semibold"
                   style={{
                     background: typ === t ? 'var(--blue)' : 'var(--bg-card)',
-                    color: typ === t ? '#fff' : 'var(--text-muted)',
+                    color: typ === t ? 'var(--vp-ink)' : 'var(--text-muted)',
                   }}
                 >
                   {t === 'specifikt' ? 'Datum' : 'Veckodag'}
@@ -394,7 +347,7 @@ export default function Tillganglighet() {
                       style={{
                         background: aktiv ? 'var(--blue)' : 'var(--bg-card)',
                         borderColor: aktiv ? 'var(--blue)' : 'var(--border)',
-                        color: aktiv ? '#fff' : 'var(--text)',
+                        color: aktiv ? 'var(--vp-ink)' : 'var(--text)',
                         boxShadow: aktiv ? '0 0 0 3px var(--nav-active-ring-soft)' : 'none',
                       }}
                     >
@@ -424,8 +377,8 @@ export default function Tillganglighet() {
               </div>
 
               <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-                <button onClick={() => setForm({ ...form, tillgänglig: true })} className="rounded-lg border px-3 py-2 text-sm font-semibold" style={{ borderColor: form.tillgänglig ? '#22c55e' : 'var(--border)', color: form.tillgänglig ? '#22c55e' : 'var(--text)' }}>Tillgänglig</button>
-                <button onClick={() => setForm({ ...form, tillgänglig: false })} className="rounded-lg border px-3 py-2 text-sm font-semibold" style={{ borderColor: !form.tillgänglig ? '#ef4444' : 'var(--border)', color: !form.tillgänglig ? '#ef4444' : 'var(--text)' }}>Inte tillgänglig</button>
+                <button onClick={() => setForm({ ...form, tillgänglig: true })} className="rounded-lg border px-3 py-2 text-sm font-semibold" style={{ borderColor: form.tillgänglig ? 'var(--vp-green)' : 'var(--border)', color: form.tillgänglig ? 'var(--vp-green)' : 'var(--text)' }}>Tillgänglig</button>
+                <button onClick={() => setForm({ ...form, tillgänglig: false })} className="rounded-lg border px-3 py-2 text-sm font-semibold" style={{ borderColor: !form.tillgänglig ? 'var(--vp-red)' : 'var(--border)', color: !form.tillgänglig ? 'var(--vp-red)' : 'var(--text)' }}>Inte tillgänglig</button>
               </div>
 
               <input value={form.anteckning} onChange={e => setForm({ ...form, anteckning: e.target.value })}
