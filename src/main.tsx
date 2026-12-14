@@ -3,9 +3,7 @@ import ReactDOM from 'react-dom/client';
 import ErrorBoundary from './components/ErrorBoundary';
 import './index.css';
 
-// Do not initialize authentication or production API clients in the public demo.
-const App = React.lazy(() => window.location.pathname.replace(/\/$/, '') === '/demo/vikarie'
-  ? import('./pages/demo/VikarieDemo') : import('./App'));
+const App = React.lazy(() => import('./App'));
 
 // Sätt dark mode vid sidladdning
 const sparadTema = localStorage.getItem('tema');

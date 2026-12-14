@@ -26,10 +26,6 @@ const Export = lazy(() => import('./pages/admin/Export'));
 const Datastadning = lazy(() => import('./pages/admin/Datastadning'));
 const Konton = lazy(() => import('./pages/admin/Konton'));
 const Notiser = lazy(() => import('./pages/admin/Notiser'));
-const BetaBemanning = lazy(() => import('./pages/admin/beta/BetaAdmin').then(m => ({ default: m.BetaBemanning })));
-const BetaFranvaro = lazy(() => import('./pages/admin/beta/BetaAdmin').then(m => ({ default: m.BetaFranvaro })));
-const BetaStart = lazy(() => import('./pages/admin/beta/BetaAdmin').then(m => ({ default: m.BetaStart })));
-const BetaUtskick = lazy(() => import('./pages/admin/beta/BetaAdmin').then(m => ({ default: m.BetaUtskick })));
 
 // Vikarie pages
 import LedigaPass from './pages/vikarie/LedigaPass';
@@ -106,11 +102,7 @@ export default function App() {
             <Route path="datastadning" element={<Datastadning />} />
             <Route path="notiser" element={<Notiser />} />
             <Route path="feedback" element={<Feedback />} />
-            <Route path="beta" element={<Navigate to="/admin/beta/start" replace />} />
-            <Route path="beta/start" element={<BetaStart />} />
-            <Route path="beta/franvaro" element={<BetaFranvaro />} />
-            <Route path="beta/bemanning" element={<BetaBemanning />} />
-            <Route path="beta/utskick" element={<BetaUtskick />} />
+            <Route path="beta/*" element={<Navigate to="/admin/vikariepass" replace />} />
           </Route>
 
           {/* Vikarie routes */}

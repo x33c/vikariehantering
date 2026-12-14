@@ -84,7 +84,7 @@ async function checkDialog(page, name) {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      for (const route of ['vikariepass', 'franvaro', 'register/vikarier', 'register/personal', 'register/konton', 'import', 'historik', 'utskick', 'export', 'datastadning', 'notiser', 'beta/start', 'beta/franvaro', 'beta/bemanning', 'beta/utskick']) {
+      for (const route of ['vikariepass', 'franvaro', 'register/vikarier', 'register/personal', 'register/konton', 'import', 'historik', 'utskick', 'export', 'datastadning', 'notiser']) {
         await page.goto(`http://127.0.0.1:5178/admin/${route}`);
         await page.locator('.admin-content').waitFor();
         await page.waitForFunction(() => document.querySelector('.admin-content')?.innerText.trim().length > 15);
@@ -178,8 +178,14 @@ async function checkDialog(page, name) {
         }
         await page.screenshot({ path: `${output}/${route.replaceAll('/', '-')}-${width}.png` });
       }
+      for (const route of ['/demo/vikarie', '/admin/beta/start', '/admin/beta/franvaro', '/admin/beta/bemanning', '/admin/beta/utskick']) {
+        await page.goto(`http://127.0.0.1:5178${route}`);
+        await page.waitForURL('**/admin/vikariepass');
+        await page.locator('.admin-content').waitFor();
+        assert.equal(await page.locator('a[href*="/beta"],a[href*="/demo"]').count(), 0);
+      }
       assert.deepEqual(errors, []);
-      console.log(`PASS ${width}x${height}: 15 admin routes, week/absence/details scrolling and reachable buttons`);
+      console.log(`PASS ${width}x${height}: admin routes, retired links, week/absence/details scrolling and reachable buttons`);
       await context.close();
     }
   } finally { await browser.close(); }

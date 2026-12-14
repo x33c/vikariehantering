@@ -1,3 +1,4 @@
+import { RefreshCw, Send } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RecipientList } from '../../components/RecipientList';
@@ -876,8 +877,8 @@ export default function Utskick() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <Button variant="secondary" onClick={uppdateraFrånvaroOchBemanning} loading={uppdaterar} disabled={tarBortÅterbud}>Uppdatera</Button>
-          <Button onClick={kontrolleraUtskick} loading={kontrollerar} disabled={återbudFel || uppdaterar || tarBortÅterbud}>{kopierat ? 'Kopierat' : 'Skicka mail'}</Button>
+          <Button variant="secondary" onClick={uppdateraFrånvaroOchBemanning} loading={uppdaterar} disabled={tarBortÅterbud}><RefreshCw size={15}/>Uppdatera</Button>
+          <Button onClick={kontrolleraUtskick} loading={kontrollerar} disabled={återbudFel || uppdaterar || tarBortÅterbud}><Send size={15}/>{kopierat ? 'Kopierat' : 'Skicka mail'}</Button>
         </div>
       </div>
 

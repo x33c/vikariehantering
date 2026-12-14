@@ -1,3 +1,4 @@
+import { Ellipsis, Search, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { absenceNeedsSubstitute, shiftMatchesAbsence } from '../../lib/absenceSuggestions';
@@ -1141,7 +1142,7 @@ export default function Franvaro() {
     const namn = frånvaro.personal?.namn ?? '-';
 
     return (
-      <article key={`${dag}-${frånvaro.id}`} className="min-w-0 rounded-lg border p-2.5"
+      <article key={`${dag}-${frånvaro.id}`} className="ad-absence min-w-0 rounded-lg border p-2.5"
         style={{ background: 'var(--bg)', borderColor: löst ? '#22c55e' : 'var(--border)' }}>
         <p className="text-sm font-semibold leading-snug"
           style={{ color: 'var(--text)', overflowWrap: 'anywhere' }}>
@@ -1159,7 +1160,7 @@ export default function Franvaro() {
             <Button size="sm" loading={skaparPassId === frånvaro.id} onClick={() => skapaPassFrånFrånvaro(frånvaro)}>Skapa pass</Button>
           ) : null}
           <details className="w-full min-w-0 text-xs">
-            <summary className="cursor-pointer rounded py-1 font-medium" style={{ color: 'var(--text-muted)' }} aria-label={`Åtgärder för ${namn}`}>Åtgärder</summary>
+            <summary className="cursor-pointer rounded py-1 font-medium" style={{ color: 'var(--text-muted)' }} aria-label={`Åtgärder för ${namn}`} title="Åtgärder"><Ellipsis size={18}/></summary>
             <div className="mt-1 flex flex-wrap gap-1.5 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
               <Button size="sm" variant="secondary" onClick={() => setRedigeraFrånvaro(frånvaro)}>Redigera</Button>
               <Button size="sm" variant="secondary" loading={löserFrånvaroId === `${frånvaro.id}:${dag}`} onClick={() => växlaLöstFrånvaro(frånvaro, dag)}>{löst ? 'Ångra löst' : 'Markera löst'}</Button>
@@ -1179,14 +1180,11 @@ export default function Franvaro() {
     <div className="flex min-h-full flex-col px-2 pb-24 pt-2 sm:px-4 sm:pb-24 sm:pt-3 lg:px-5">
       <div className="mb-3 flex items-start justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--text-subtle)' }}>
-            Planering
-          </p>
           <h1 className="text-xl font-semibold leading-tight" style={{ color: 'var(--text)' }}>
             Frånvaro
           </h1>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            Registrera frånvaro och skapa vikariepass vid behov.
+            Frånvarande under veckan: {new Set(kalenderDagar.flatMap(d => (frånvaroPerDag.get(d) ?? []).map(f => f.personal_id))).size}
           </p>
         </div>
         <Button size="sm" onClick={() => setModal({ öppen: true, datum: mobil ? mobilDag : undefined })}>+ Ny frånvaro</Button>
@@ -1194,13 +1192,14 @@ export default function Franvaro() {
 
       {sidFel && <div className="mb-4"><Alert typ="error">{sidFel}</Alert></div>}
 
-      <div className="mb-3 border-y p-2 sm:p-3" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <div className="ad-toolbar mb-3" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <div className="grid gap-3 lg:grid-cols-[minmax(220px,1fr)_auto] lg:items-center">
-          <label className="min-w-0">
+          <label className="ad-search min-w-0"><Search size={16}/>
             <span className="sr-only">Sök frånvaro</span>
             <input
               type="search"
-              placeholder="Sök personal, arbetslag eller anteckning"
+              placeholder={mobil ? 'Sök frånvaro' : 'Sök personal, arbetslag eller anteckning'}
+              aria-label="Sök personal, arbetslag eller anteckning"
               value={sök}
               onChange={(e) => setSök(e.target.value)}
               className="min-h-10 w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:ring-2"
@@ -1310,7 +1309,7 @@ export default function Franvaro() {
             })}
         </div>
 
-        <div className="hidden grid-cols-1 gap-2 md:grid md:grid-cols-2 xl:grid-cols-5">
+        <div className="ad-absences hidden grid-cols-1 gap-2 md:grid md:grid-cols-2 xl:grid-cols-5">
           {kalenderDagar.map((dag) => {
             const dagensFrånvaro = sorteraDagensFrånvaro(dag);
             const ärIdag = dag === datumIdag();
@@ -1318,7 +1317,7 @@ export default function Franvaro() {
             return (
               <div
                 key={dag}
-                className="min-w-0 scroll-mt-32 rounded-lg border p-2 md:min-h-[240px]"
+                data-today={ärIdag} className="min-w-0 scroll-mt-32 rounded-lg border p-2 md:min-h-[240px]"
                 style={{
                   background: 'var(--bg-card)',
                   borderColor: ärIdag ? 'var(--accent)' : 'var(--border)',
@@ -1337,7 +1336,7 @@ export default function Franvaro() {
                     style={{ background: 'var(--accent)' }}
                     aria-label={`Registrera frånvaro ${kortDatum(dag)}`}
                   >
-                    + Frånvaro
+                    <Plus size={17}/>
                   </button>
                 </div>
 

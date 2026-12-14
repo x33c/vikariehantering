@@ -29,7 +29,7 @@ export function MobilePlanningDay({ days, selected, counts, onSelect, disabled =
         </button>;
       })}
     </div>
-    <p aria-live="polite" className="mt-2 text-sm font-semibold capitalize" style={{ color: 'var(--text)' }}>
+    <p aria-live="polite" className="sr-only">
       {new Date(`${selected}T12:00:00`).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
     </p>
   </div>;

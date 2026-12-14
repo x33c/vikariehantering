@@ -1,3 +1,4 @@
+import { Check, Lock, LockOpen, Plus, Search, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { passApi, historikApi, vikariApi, notisApi, personalApi, frånvaroApi, passmeddelandeApi, passTidsändringApi, passbilagaApi } from '../../lib/api';
@@ -2680,7 +2681,7 @@ export default function Bemanning() {
   const [synligaSnabbfilter, setSynligaSnabbfilter] = useState<Set<SnabbFilterTyp>>(() => {
     try {
       const sparade = window.localStorage.getItem(SYNLIGA_SNABBFILTER_KEY);
-      if (!sparade) return new Set();
+      if (!sparade) return new Set<SnabbFilterTyp>(['alla', 'atgard', 'bokade', 'lediga']);
       const värden = JSON.parse(sparade) as SnabbFilterTyp[];
       return new Set(värden.filter((värde) => SNABBFILTER.some((filter) => filter.id === värde)));
     } catch {
@@ -3107,16 +3108,40 @@ export default function Bemanning() {
   }
 
 
+  function passkort(grupp: Passgrupp) {
+    const index = filtreradeGrupper.indexOf(grupp);
+    const first = grupp.pass[0];
+    const last = grupp.pass[grupp.pass.length - 1];
+    const info = gruppInfo(grupp);
+    const bokningar = grupp.pass.filter(p => p.vikarie_id && (p.status === 'bokat' || p.status === 'bekräftat'));
+    const namn = [...new Set(bokningar.map(p => vikarier.find(v => v.id === p.vikarie_id)?.namn).filter(Boolean))].join(', ');
+    const vald = grupp.pass.every(p => valda.has(p.id));
+    const status = info.passerad ? 'Passerat' : info.avbokad ? 'Avbokat' : info.harAvbokningsförfrågan ? 'Avbokning'
+      : info.harBokad && bokningar.length < grupp.pass.filter(p => p.status !== 'avbokat').length ? 'Delvis bokat'
+      : info.harBokad ? bokningar.every(p => p.status === 'bekräftat') ? 'Bekräftat' : 'Bokat'
+      : info.harRiktadFörfrågan ? 'Förfrågan' : info.publicerad ? 'Ledigt' : 'Ej publicerad';
+    return <article key={first.id} className="ad-shift" data-selected={vald} data-status={status}>
+      <button type="button" className="ad-pick" aria-pressed={vald} aria-label={vald ? 'Avmarkera pass' : 'Markera pass'}
+        onClick={e => sättGruppMarkerad(grupp,!vald,Math.max(index,0),e.shiftKey)}>
+        <span>{vald && <Check size={13}/>}</span>
+      </button>
+      <button type="button" className="ad-shift-open" onClick={e => öppnaPassDetaljer(first, e.currentTarget)}>
+        <span className="ad-state">{status}</span>
+        <strong>{first.tid_från.slice(0,5)}–{last.tid_till.slice(0,5)}</strong>
+        <span className="ad-name">{namn || (first.personal ? `För ${grupp.personalNamn}` : grupp.personalNamn)}</span>
+        {namn && first.personal && <span className="ad-replaces">Ersätter {grupp.personalNamn}</span>}
+        <span className="ad-team">{grupp.arbetslagNamn || first.grupp || 'Ingen grupp'}</span>
+      </button>
+    </article>;
+  }
+
   return (
     <div className="flex h-full min-h-0">
       <div className={`admin-staffing flex min-h-0 min-w-0 flex-1 flex-col px-2 pb-6 pt-2 sm:px-4 sm:pt-3 lg:px-5 ${valtPass ? 'hidden lg:flex' : ''}`}>
         <div className="mb-3 flex items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--text-subtle)' }}>Veckoplanering</p>
-            <h1 className="text-xl font-semibold leading-tight" style={{ color: 'var(--text)' }}>Bemanning</h1>
-            <p className="mt-1 text-sm" style={{ color: filterCounts.atgard > 0 ? '#f97316' : 'var(--text-muted)' }}>
-              {filterCounts.atgard > 0 ? `${filterCounts.atgard} pass behöver åtgärd` : 'Inga akuta pass just nu'}
-            </p>
+            <h1>Bemanning</h1>
+            <p className="ad-subtitle">{kalenderGrupper.length} pass · {kalenderGrupper.filter(g=>gruppInfo(g).harBokad).length} bokade · <span>{kalenderGrupper.filter(g=>gruppInfo(g).atgard).length} behöver åtgärd</span></p>
           </div>
           <div className="flex shrink-0 gap-2">
             {valda.size > 0 && (
@@ -3127,20 +3152,21 @@ export default function Bemanning() {
           </div>
         </div>
 
-        <div className="mb-3 rounded-xl border p-2 sm:p-3" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
-          <div className="grid gap-3 xl:grid-cols-[minmax(190px,240px)_minmax(260px,1fr)_auto] xl:items-center">
+        <div className="ad-toolbar mb-3" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
+          <div className="ad-controls">
             <div className="rounded-lg px-2 py-1.5" style={{ background: 'var(--bg)' }}>
               <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Vecka {veckonummer(veckaStart)}</p>
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{kortVeckodag(veckaStart)} - {kortVeckodag(veckaSlut)}</p>
             </div>
 
-            <label className="min-w-0">
+            <label className="ad-search min-w-0"><Search size={16}/>
               <span className="sr-only">Sök pass</span>
               <input
                 type="search"
                 value={bemanningSok}
                 onChange={e => setBemanningSok(e.target.value)}
-                placeholder="Sök personal, vikarie, grupp eller datum..."
+                placeholder="Sök pass"
+                title="Sök personal, vikarie, grupp eller datum"
                 className="w-full rounded-lg border px-3 py-2 text-sm outline-none transition focus:ring-2"
                 style={{
                   background: 'var(--input-bg)',
@@ -3150,12 +3176,12 @@ export default function Bemanning() {
               />
             </label>
 
-            <div className="grid gap-2 sm:grid-cols-[auto_1fr] sm:items-center">
+            <div className="ad-weeks">
               <details className="relative">
                 <summary className="flex h-full cursor-pointer list-none items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold" style={{ borderColor: 'var(--border)', color: aktivaFilterAntal ? 'var(--blue)' : 'var(--text)', background: 'var(--bg)' }}>
-                  Filter{aktivaFilterAntal ? ` (${aktivaFilterAntal})` : ''}
+                  <SlidersHorizontal size={15} className="mr-2"/>Filter{aktivaFilterAntal ? ` (${aktivaFilterAntal})` : ''}
                 </summary>
-                <div className="fixed inset-x-3 top-24 z-50 grid max-h-[72vh] gap-3 overflow-y-auto rounded-xl border p-3 shadow-xl sm:absolute sm:inset-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[min(92vw,640px)] sm:grid-cols-2" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
+                <div className="fixed inset-x-3 top-24 z-50 grid max-h-[72vh] gap-3 overflow-y-auto rounded-xl border p-3 shadow-xl sm:mx-auto sm:w-[min(92vw,640px)] sm:grid-cols-2 xl:absolute xl:inset-auto xl:right-0 xl:mt-2" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
                   <div className="grid gap-2 sm:col-span-2">
                     <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-subtle)' }}>
                       Visa
@@ -3253,7 +3279,7 @@ export default function Bemanning() {
             </div>
           </div>
 
-          <div className="-mx-2 mt-3 flex min-w-0 snap-x gap-1.5 overflow-x-auto px-2 pb-1 sm:mx-0 sm:px-0 sm:gap-2">
+          <div className="ad-shortcuts -mx-2 mt-3 flex min-w-0 snap-x gap-1.5 overflow-x-auto px-2 pb-1 sm:mx-0 sm:px-0 sm:gap-2">
               {SNABBFILTER.filter((filter) => synligaSnabbfilter.has(filter.id)).map(f => {
                 const aktiv = snabbFilter === f.id;
                 return (
@@ -3439,75 +3465,7 @@ export default function Bemanning() {
                       ) : (
                         <div className="space-y-2">
                           {grupper.map((grupp) => {
-                            const globalIndex = filtreradeGrupper.findIndex(g => g.personal_id === grupp.personal_id && g.datum === grupp.datum);
-                            const tidFrån = grupp.pass[0].tid_från.slice(0, 5);
-                            const tidTill = grupp.pass[grupp.pass.length - 1].tid_till.slice(0, 5);
-                            const vikarie = grupp.pass.find(p => p.vikarie_id && (p.status === 'bokat' || p.status === 'bekräftat'));
-                            const vikarieNamn = vikarie ? vikarier.find(v => v.id === vikarie.vikarie_id)?.namn : null;
-                            const statusar = [...new Set(grupp.pass.map(p => p.status))];
-                            const dominerandStatus = statusar.length === 1 ? statusar[0] : 'obokat';
-                            const alleMarkerade = grupp.pass.every(p => valda.has(p.id));
-                            const info = gruppInfo(grupp);
-
-                            return (
-                              <article
-                                key={`${grupp.personal_id}_${grupp.datum}`}
-                                className="rounded-2xl border p-3 shadow-sm"
-                                style={{
-                                  borderColor: alleMarkerade ? 'var(--blue)' : info.atgard ? '#f97316' : 'var(--border)',
-                                  background: alleMarkerade ? 'color-mix(in srgb, var(--blue) 8%, var(--bg-card))' : 'var(--bg-card)',
-                                }}
-                              >
-                                <div className="flex items-start gap-2.5">
-                                  <button
-                                    type="button"
-                                    aria-pressed={alleMarkerade}
-                                    aria-label={alleMarkerade ? 'Avmarkera pass' : 'Markera pass'}
-                                    onClick={(e) => { e.stopPropagation(); sättGruppMarkerad(grupp, !alleMarkerade, Math.max(globalIndex, 0), e.shiftKey); }}
-                                    className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                                    style={{
-                                      background: alleMarkerade ? 'var(--blue)' : 'var(--input-bg)',
-                                      borderColor: alleMarkerade ? 'var(--blue)' : 'var(--border)',
-                                      color: alleMarkerade ? '#fff' : 'var(--text-subtle)',
-                                    }}
-                                  >
-                                    {alleMarkerade ? '✓' : ''}
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={(e) => öppnaPassDetaljer(grupp.pass[0], e.currentTarget)}
-                                    className="min-w-0 flex-1 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                                  >
-                                    <div className="flex items-start justify-between gap-2">
-                                      <div className="min-w-0">
-                                        {vikarieNamn ? (
-                                          <>
-                                            <p className="truncate text-base font-semibold" style={{ color: info.passerad ? 'var(--text)' : '#22c55e' }}>{vikarieNamn}</p>
-                                            <p className="truncate text-xs" style={{ color: 'var(--text-muted)' }}>Ersätter {grupp.personalNamn}</p>
-                                          </>
-                                        ) : (
-                                          <p className="truncate text-base font-semibold" style={{ color: 'var(--text)' }}>{grupp.personalNamn}</p>
-                                        )}
-                                      </div>
-                                      <StatusBadge status={dominerandStatus as PassStatus} />
-                                    </div>
-
-                                    <div className="mt-3 grid grid-cols-[1fr_auto] items-end gap-2">
-                                      <div>
-                                        <p className="text-lg font-semibold leading-tight" style={{ color: 'var(--text)' }}>{tidFrån}–{tidTill}</p>
-                                        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{grupp.arbetslagNamn || grupp.pass[0].grupp || 'Ingen grupp'}</p>
-                                      </div>
-                                      {info.atgard && !vikarieNamn && (
-                                        <span className="rounded-full px-2 py-1 text-[11px] font-semibold" style={{ color: '#f97316', background: 'rgba(249, 115, 22, 0.12)' }}>
-                                          Åtgärd
-                                        </span>
-                                      )}
-                                    </div>
-                                  </button>
-                                </div>
-                              </article>
-                            );
+                            return passkort(grupp);
                           })}
                         </div>
                       )}
@@ -3525,33 +3483,23 @@ export default function Bemanning() {
                   const dagLast = arDagLast(datum);
 
                   return (
-                  <section key={datum} className="bemanning-dag scroll-mt-32 rounded-xl border p-2 transition-[border-color,background-color,box-shadow,transform,opacity] duration-300 ease-out md:min-h-[240px] xl:min-h-[300px]" style={{ borderColor: datum === idag ? 'var(--blue)' : 'var(--border)', background: 'var(--bg-card)', boxShadow: datum === idag ? 'inset 0 0 0 2px color-mix(in srgb, var(--blue) 55%, transparent)' : 'none' }}>
+                  <section key={datum} data-today={datum === idag} className="bemanning-dag scroll-mt-32 rounded-xl border p-2 transition-[border-color,background-color,box-shadow,transform,opacity] duration-300 ease-out md:min-h-[240px] xl:min-h-[300px]" style={{ borderColor: datum === idag ? 'var(--blue)' : 'var(--border)', background: 'var(--bg-card)', boxShadow: datum === idag ? 'inset 0 0 0 2px color-mix(in srgb, var(--blue) 55%, transparent)' : 'none' }}>
                     <div className="mb-2 flex items-center justify-between gap-2 rounded-lg px-1.5 py-1" style={{ background: grupper.some(grupp => gruppInfo(grupp).atgard) ? 'rgba(249, 115, 22, 0.08)' : 'transparent' }}>
                       <div>
                         <h2 className="text-sm font-semibold capitalize" style={{ color: 'var(--text)' }}>{kortVeckodag(datum)}</h2>
                         <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{grupper.length} pass{passförslag.length > 0 ? ` · ${passförslag.length} förslag` : ''}</p>
                       </div>
-                      <div className="flex items-center gap-2">
-                        {grupper.some(grupp => gruppInfo(grupp).atgard) && (
-                          <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ color: '#f97316', background: 'rgba(249, 115, 22, 0.12)' }}>Åtgärd</span>
-                        )}
+                      <div className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => öppnaSkapaPass(datum)}
-                            disabled={dagLast}
-                          className="rounded-full border px-2.5 py-1 text-[11px] font-semibold opacity-90 transition hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:opacity-60 sm:hover:opacity-100 sm:focus-visible:opacity-100"
-                          style={{ borderColor: 'var(--blue)', background: 'var(--blue)', color: '#fff' }}
-                        >
-                          + Pass
+                          disabled={dagLast} title="Skapa pass" aria-label="+ Pass" className="ad-add">
+                          <Plus size={17}/>
                         </button>
-                          <button
-                            type="button"
-                            onClick={() => togglaDagLas(datum)}
-                            className="rounded-full border px-2.5 py-1 text-[11px] font-semibold"
-                            style={{ borderColor: dagLast ? '#f97316' : 'var(--border)', color: dagLast ? '#fb923c' : 'var(--text-muted)', background: dagLast ? 'rgba(249, 115, 22, 0.14)' : 'var(--bg-card)' }}
-                          >
-                            {dagLast ? 'Lås upp' : 'Lås'}
-                          </button>
+                        <button type="button" onClick={() => togglaDagLas(datum)} className="ad-lock"
+                          title={dagLast ? 'Lås upp dagen' : 'Lås dagen'} aria-label={dagLast ? 'Lås upp' : 'Lås'}>
+                          {dagLast ? <Lock size={15}/> : <LockOpen size={15}/>}
+                        </button>
                       </div>
                     </div>
 
@@ -3584,58 +3532,7 @@ export default function Bemanning() {
                     ) : (
                       <div className="space-y-2">
                         {grupper.map((grupp) => {
-                          const globalIndex = filtreradeGrupper.findIndex(g => g.personal_id === grupp.personal_id && g.datum === grupp.datum);
-                          const tidFrån = grupp.pass[0].tid_från.slice(0, 5);
-                          const tidTill = grupp.pass[grupp.pass.length - 1].tid_till.slice(0, 5);
-                          const vikarie = grupp.pass.find(p => p.vikarie_id && (p.status === 'bokat' || p.status === 'bekräftat'));
-                          const vikariNamn = vikarie ? vikarier.find(v => v.id === vikarie.vikarie_id)?.namn : null;
-                          const statusar = [...new Set(grupp.pass.map(p => p.status))];
-                          const dominerandStatus = statusar.length === 1 ? statusar[0] : 'obokat';
-                          const alleMarkerade = grupp.pass.every(p => valda.has(p.id));
-                          const info = gruppInfo(grupp);
-                          const statusText = info.passerad ? 'Passerat' : info.avbokad ? 'Avbokat' : info.harAvbokningsförfrågan ? 'Avbokning' : vikariNamn ? 'Bokad' : info.harRiktadFörfrågan ? 'Förfrågan' : info.publicerad ? 'Ledigt' : 'Ej publicerad';
-                          const statusColor = info.passerad ? 'var(--text-muted)' : vikariNamn ? '#22c55e' : info.atgard ? '#f97316' : info.publicerad ? 'var(--blue)' : 'var(--text-muted)';
-
-                          return (
-                            <div key={`${grupp.personal_id}_${grupp.datum}`} className="min-h-[104px] rounded-xl border p-2.5 transition hover:-translate-y-0.5 hover:shadow-sm sm:min-h-[116px] sm:p-3" style={{ borderColor: alleMarkerade ? 'var(--blue)' : info.atgard ? '#f97316' : 'var(--border)', background: alleMarkerade ? 'color-mix(in srgb, var(--blue) 8%, var(--bg))' : 'var(--bg)' }}>
-                              <div className="flex items-start gap-2.5 sm:gap-3">
-                                <button type="button" aria-pressed={alleMarkerade} aria-label={alleMarkerade ? 'Avmarkera pass' : 'Markera pass'} onClick={(e) => { e.stopPropagation(); sättGruppMarkerad(grupp, !alleMarkerade, Math.max(globalIndex, 0), e.shiftKey); }} className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" style={{ background: alleMarkerade ? 'var(--blue)' : 'var(--input-bg)', borderColor: alleMarkerade ? 'var(--blue)' : 'var(--border)', color: alleMarkerade ? '#fff' : 'var(--text-subtle)' }}>{alleMarkerade ? '✓' : ''}</button>
-                                <button type="button" onClick={(e) => öppnaPassDetaljer(grupp.pass[0], e.currentTarget)} className="min-w-0 flex-1 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
-                                  <div className="flex items-start justify-between gap-3">
-                                    <div className="min-w-0">
-                                      {vikariNamn ? (
-                                        <>
-                                          <p className="truncate text-sm font-semibold" style={{ color: info.passerad ? 'var(--text)' : '#22c55e' }}>{vikariNamn}</p>
-                                          <p className="truncate text-xs" style={{ color: 'var(--text-muted)' }}>Ersätter: {grupp.personalNamn}</p>
-                                        </>
-                                      ) : (
-                                        <p className="truncate text-sm font-semibold" style={{ color: 'var(--text)' }}>{grupp.personalNamn}</p>
-                                      )}
-                                    </div>
-                                    <div className="shrink-0">
-                                      {info.passerad ? (
-                                        <span className="rounded-full px-2.5 py-1 text-[10px] font-semibold" style={{ color: 'var(--text-muted)', background: 'var(--hover)' }}>
-                                          Passerat
-                                        </span>
-                                      ) : (
-                                        <StatusBadge status={dominerandStatus as PassStatus} />
-                                      )}
-                                    </div>
-                                  </div>
-
-                                  <div className="mt-2.5 grid grid-cols-[1fr_auto] items-end gap-2 sm:mt-3">
-                                    <div className="min-w-0">
-                                      <p className="text-base font-semibold leading-tight" style={{ color: 'var(--text)' }}>{tidFrån}–{tidTill}</p>
-                                      <p className="truncate text-xs" style={{ color: 'var(--text-muted)' }}>{grupp.arbetslagNamn || grupp.pass[0].grupp || 'Ingen grupp'}</p>
-                                    </div>
-                                    {!vikariNamn && (
-                                      <span className="truncate rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ color: statusColor, background: 'var(--hover)' }}>{statusText}</span>
-                                    )}
-                                  </div>
-                                </button>
-                              </div>
-                            </div>
-                          );
+                          return passkort(grupp);
                         })}
                       </div>
                     )}
