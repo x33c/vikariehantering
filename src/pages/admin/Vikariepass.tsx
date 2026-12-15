@@ -3203,7 +3203,7 @@ export default function Bemanning() {
                             }}
                           >
                             {snabbfilterLabel(filter.id)}
-                            <span className="rounded-full px-1.5 py-0.5 text-[10px]" style={{ background: aktiv ? 'rgba(255,255,255,0.22)' : 'var(--hover)' }}>
+                            <span className="ad-filter-count rounded-full px-1.5 py-0.5 text-xs">
                               {filterCounts[filter.id]}
                             </span>
                           </button>
@@ -3296,7 +3296,7 @@ export default function Bemanning() {
                     }}
                   >
                     <span>{snabbfilterLabel(f.id)}</span>
-                    <span className="rounded-full px-1.5 py-0.5 text-[10px]" style={{ background: aktiv ? 'rgba(255,255,255,0.22)' : 'var(--hover)' }}>
+                    <span className="ad-filter-count rounded-full px-1.5 py-0.5 text-xs">
                       {filterCounts[f.id]}
                     </span>
                   </button>
@@ -3415,7 +3415,7 @@ export default function Bemanning() {
                         </div>
                         <div className="flex items-center gap-2">
                           {dagHarÅtgärd && (
-                            <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ color: '#f97316', background: 'rgba(249, 115, 22, 0.12)' }}>
+                            <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ color: 'var(--ink)', background: 'var(--halm)' }}>
                               Åtgärd
                             </span>
                           )}

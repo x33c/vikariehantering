@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: Asap;
+  src: url('/asap-variable.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 .vikarie-mobile-header {
   min-height: calc(3.5rem + env(safe-area-inset-top, 0px));
   padding-top: env(safe-area-inset-top, 0px);
@@ -48,7 +55,7 @@ html.theme-changing::view-transition-new(root) {
   html {
     width: 100%;
     overflow-x: hidden;
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: Asap, ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -66,65 +73,76 @@ html.theme-changing::view-transition-new(root) {
   }
 
   :root {
-    --bg: #faf8f3;
+    --pion: #be516e;
+    --pion-dark: #8c3a52;
+    --halm: #fce49c;
+    --silver: #beccd5;
+    --silver-dark: #a6b3bb;
+    --turkos: #80c1bf;
+    --ink: #191b20;
+    --control: #717984;
+    --on-accent: #ffffff;
+    --bg: #f6f7f8;
     --bg-card: #ffffff;
-    --bg-sidebar: #fffdf9;
-    --bg-header: rgba(255, 253, 249, 0.88);
-    --border: #e7ded1;
-    --text: #1f1b18;
-    --text-muted: #6f6258;
-    --text-subtle: #a09286;
+    --bg-sidebar: #fff;
+    --bg-header: rgba(255, 255, 255, 0.88);
+    --border: var(--silver);
+    --text: var(--ink);
+    --text-muted: #414752;
+    --text-subtle: #4f5560;
     --input-bg: #ffffff;
-    --hover: #f3ece2;
+    --hover: #edeff1;
 
-    --accent: #a9342b;
-    --accent-hover: #8d2a22;
-    --accent-soft: #ead8c6;
+    --accent: var(--pion-dark);
+    --accent-hover: var(--pion-dark);
+    --accent-soft: var(--hover);
 
     --blue: var(--accent);
     --blue-hover: var(--accent-hover);
 
-    --brand-red: #a9342b;
-    --brand-sand: #f5e6a8;
-    --brand-silver: #c4d3dc;
-    --brand-ink: #1f1b18;
+    --brand-red: var(--pion-dark);
+    --brand-sand: var(--halm);
+    --brand-silver: var(--silver);
+    --brand-ink: var(--ink);
 
-    --nav-active: #ead8c6;
-    --nav-active-text: #1f1b18;
-    --nav-active-ring: #c96d67;
-    --nav-active-ring-soft: rgba(201, 109, 103, 0.22);
-    --nav-active-shadow: inset 0 0 0 1px rgba(169, 52, 43, 0.08);
-    --toggle-bg: #ded4c8;
+    --nav-active: var(--pion-dark);
+    --nav-active-text: white;
+    --nav-active-ring: var(--pion);
+    --nav-active-ring-soft: rgba(190, 81, 110, 0.22);
+    --nav-active-shadow: inset 0 0 0 1px rgba(140, 58, 82, 0.08);
+    --toggle-bg: var(--control);
 
     --danger: #dc2626;
     --radius: 14px;
   }
 
   .dark {
-    --bg: #0f0f0e;
-    --bg-card: #181816;
-    --bg-sidebar: #080808;
-    --bg-header: rgba(24, 24, 22, 0.86);
-    --border: #32322f;
-    --text: #f5f3ee;
-    --text-muted: #bbb6ad;
-    --text-subtle: #807a72;
-    --input-bg: #10100f;
-    --hover: #242421;
+    --control: var(--silver-dark);
+    --on-accent: var(--ink);
+    --bg: #121416;
+    --bg-card: #202328;
+    --bg-sidebar: #17191d;
+    --bg-header: rgba(23, 25, 29, 0.86);
+    --border: #555e67;
+    --text: #fff;
+    --text-muted: #e4e6eb;
+    --text-subtle: var(--silver);
+    --input-bg: #181b20;
+    --hover: #30343b;
 
-    --accent: #35d0c1;
-    --accent-hover: #1cb8aa;
-    --accent-soft: #143c39;
+    --accent: var(--halm);
+    --accent-hover: var(--halm);
+    --accent-soft: var(--hover);
 
     --blue: var(--accent);
     --blue-hover: var(--accent-hover);
 
-    --nav-active: #242421;
+    --nav-active: var(--pion-dark);
     --nav-active-text: #ffffff;
-    --nav-active-ring: #2dd4bf;
-    --nav-active-ring-soft: rgba(45, 212, 191, 0.22);
+    --nav-active-ring: var(--halm);
+    --nav-active-ring-soft: rgba(252, 228, 156, 0.22);
     --nav-active-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
-    --toggle-bg: #33332f;
+    --toggle-bg: var(--control);
 
     --danger: #f87171;
   }
@@ -134,9 +152,7 @@ html.theme-changing::view-transition-new(root) {
     max-width: 100%;
     overflow-x: hidden;
     margin: 0;
-    background:
-      radial-gradient(circle at top right, color-mix(in srgb, var(--accent-soft) 34%, transparent), transparent 34rem),
-      var(--bg);
+    background: var(--bg);
     color: var(--text);
   }
 
@@ -196,7 +212,7 @@ select:focus,
 textarea:focus,
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 62%, transparent);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

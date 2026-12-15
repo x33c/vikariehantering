@@ -135,19 +135,19 @@ function datumÖverlappar(startA: string, slutA: string, startB: string, slutB: 
 }
 
 function frånvaroPassStatus(pass: Vikariepass[], löst: boolean, behöverVikarie = true) {
-  if (löst) return { text: 'löst', färg: '#22c55e', bg: 'rgba(34,197,94,0.14)' };
-  if (pass.length === 0) return { text: behöverVikarie ? 'Inget pass' : 'Vikarie behövs ej', färg: 'var(--text-muted)', bg: 'var(--hover)' };
+  if (löst) return { text: 'löst', färg: 'var(--ink)', bg: 'var(--turkos)' };
+  if (pass.length === 0) return { text: behöverVikarie ? 'Inget pass' : 'Vikarie behövs ej', färg: 'var(--ink)', bg: 'var(--silver)' };
 
   const allaBemannade = pass.every((p) => !!p.vikarie_id && (p.status === 'bokat' || p.status === 'bekräftat'));
-  if (allaBemannade) return { text: 'bemannat', färg: '#22c55e', bg: 'rgba(34,197,94,0.14)' };
+  if (allaBemannade) return { text: 'bemannat', färg: 'var(--ink)', bg: 'var(--turkos)' };
 
   const saknarVikarie = pass.some((p) => !p.vikarie_id && p.status !== 'avbokat');
-  if (saknarVikarie) return { text: 'utan vikarie', färg: '#fb923c', bg: 'rgba(249,115,22,0.14)' };
+  if (saknarVikarie) return { text: 'utan vikarie', färg: 'var(--ink)', bg: 'var(--halm)' };
 
   return {
     text: pass.length === 1 ? '1 pass skapat' : `${pass.length} pass skapade`,
-    färg: 'var(--text-muted)',
-    bg: 'var(--hover)',
+    färg: 'var(--ink)',
+    bg: 'var(--silver)',
   };
 }
 
