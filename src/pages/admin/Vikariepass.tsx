@@ -1528,7 +1528,8 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
   </p>
 )}
 
-          <div className="mt-3" hidden={harAktivBokning && !visaAlternativ}>
+          <div className="pass-expand" data-open={!harAktivBokning || visaAlternativ}>
+          <div className="mt-3">
           {rekommenderadeSynliga.length > 0 && (
             <div className="mb-3">
               <p className="mb-2 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Rekommenderade vikarier</p>
@@ -1565,6 +1566,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             <button
               type="button"
               onClick={() => setVisaAllaVikarier(v => !v)}
+              aria-expanded={visaAllaVikarier}
               className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left"
               style={{ color: 'var(--text)' }}
             >
@@ -1577,7 +1579,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               </span>
             </button>
 
-            {visaAllaVikarier && (
+            <div className="pass-expand" data-open={visaAllaVikarier}>
               <div className="border-t p-3" style={{ borderColor: 'var(--border)' }}>
                 <input
                   value={vikarieSök}
@@ -1613,9 +1615,10 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
                   })}
                 </div>
               </div>
-            )}
+            </div>
           </div>
 
+          </div>
           </div>
           {valdVikarieId && bokadeVikarier[valdVikarieId] && (
             <p className="mt-2 rounded-md border px-3 py-2 text-xs" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', background: 'rgba(239, 68, 68, 0.10)' }}>
@@ -1680,6 +1683,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             <span>{pass.publicerad ? 'Publicerad som ledig' : 'Inte publicerad'}{exkluderadeVikarier.length ? ' · Dolt för ' + exkluderadeVikarier.length : ''}</span>
             <ChevronDown size={16}/>
           </summary>
+          <div>
           <div className="grid gap-2 sm:grid-cols-2">
             <Button size="sm" variant="secondary" onClick={publiceraLedigt} loading={sparar} disabled={dagLast}>
               Gör ledigt
@@ -1693,6 +1697,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             <button
               type="button"
               onClick={() => setVisaExkluderingar(v => !v)}
+              aria-expanded={visaExkluderingar}
               className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
               style={{ color: 'var(--text)' }}
             >
@@ -1707,7 +1712,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               </span>
             </button>
 
-            {visaExkluderingar && (
+            <div className="pass-expand" data-open={visaExkluderingar}>
               <div className="border-t p-3" style={{ borderColor: 'var(--border)' }}>
                 {exkluderadeVikarier.length > 0 && (
                   <p className="mb-2 text-xs" style={{ color: 'var(--text-muted)' }}>
@@ -1756,7 +1761,8 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
                   </Button>
                 </div>
               </div>
-            )}
+            </div>
+          </div>
           </div>
         </details>
 
@@ -1911,7 +1917,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             <span>{historik.length}</span>
             <ChevronDown size={16}/>
           </button>
-          {visaHistorik && (
+          <div className="pass-expand" data-open={visaHistorik}>
             <div className="mt-2 rounded-lg border p-3" style={{ borderColor: 'var(--border)' }}>
               {laddar ? <p className="text-xs" style={{ color: 'var(--text-subtle)' }}>Laddar...</p>
                 : historik.length === 0 ? <p className="text-xs" style={{ color: 'var(--text-subtle)' }}>Ingen historik.</p>
@@ -1923,7 +1929,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
                   </div>
                 ))}
             </div>
-          )}
+          </div>
         </section>
       </div>
 

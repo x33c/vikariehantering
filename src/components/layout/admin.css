@@ -70,6 +70,7 @@
 .admin-shell[data-page=franvaro] .ad-toolbar>section>button>span:last-child {font-weight:600}
 .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child>div:first-child {padding:0}
 .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child h2 {font-size:16px}
+.admin-staffing,.pass-details {--pass-motion:250ms cubic-bezier(.22,.75,.3,1)}
 .pass-details-content>form,.pass-fold[open] {padding-block-end:12px}
 .pass-details-content>form,.pass-details-content>section:not(:last-child) {margin-block:10px}
 .pass-fold {border-bottom:1px solid var(--border)}
@@ -85,6 +86,39 @@
 .pass-fold[open]>summary svg,.pass-history[aria-expanded=true] svg {transform:rotate(180deg)}
 .pass-fold>summary:hover,.pass-history:hover {color:var(--accent)}
 .pass-fold input,.pass-fold select {min-width:0}
+.pass-expand[data-open=false] {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  .pass-fold {transition:padding-block-end var(--pass-motion)}
+  .pass-fold>summary svg,.pass-history svg,.pass-details button[aria-expanded] svg {
+    transition:transform var(--pass-motion)
+  }
+  .pass-expand[data-open] {
+    display:grid;
+    overflow:clip;
+    grid-template-rows:minmax(0,1fr);
+    transition:grid-template-rows var(--pass-motion),opacity 160ms ease,visibility 250ms;
+  }
+  .pass-expand[data-open=false] {
+    grid-template-rows:minmax(0,0fr);
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+  }
+  /* Keep native disclosure content painted until its closing transition ends. */
+  @supports selector(details::details-content) {
+    .pass-details details::details-content {
+      display:grid;
+      overflow:clip;
+      grid-template-rows:minmax(0,0fr);
+      opacity:0;
+      transition:grid-template-rows var(--pass-motion),opacity 160ms ease,content-visibility 250ms allow-discrete;
+    }
+    .pass-details details[open]::details-content {
+      grid-template-rows:minmax(0,1fr);
+      opacity:1;
+    }
+  }
+}
 .pass-actions>button {font-size:13px;line-height:1.35;padding:8px;min-height:40px}
 .dark .pass-details input[type=time] {color-scheme:dark}
 @media (max-width:639px) {
@@ -96,7 +130,7 @@
     display:grid;
     flex:none;
     grid-template-rows:1fr;
-    transition:grid-template-rows 250ms cubic-bezier(.22,.75,.3,1), opacity 160ms ease, visibility 250ms;
+    transition:grid-template-rows var(--pass-motion), opacity 160ms ease, visibility 250ms;
   }
   .ad-selection[data-open=false] {
     grid-template-rows:0fr;
