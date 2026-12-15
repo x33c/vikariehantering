@@ -11,6 +11,38 @@
 .vp-shell svg { flex:none; stroke-width:1.8 }
 .vp-shell :is(a,button):focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .vp-shell :is(a,button) { transition:background-color .15s, color .15s }
+.vp-cancel-request {
+  display:flex;align-items:center;gap:7px;min-height:44px;
+  padding:0 6px;margin:-8px 0 8px;font-size:13px;font-weight:600;color:var(--vp-red)
+}
+.vp-cancel-request:disabled {opacity:.55}
+.vikarie-pass-dialog .app-dialog-body button {min-height:44px}
+.vp-fold[data-open=false] {display:none}
+@media (max-width:1023px) and (prefers-reduced-motion:no-preference) {
+  .vp-shell,.vikarie-pass-dialog {--vp-ease:cubic-bezier(.22,.75,.3,1)}
+  .vp-main,.vp-month,.vp-daily,.vp-main .mobile-form-grid> :first-child,.vp-main[data-page=feedback] form,
+  .vikarie-pass-dialog :is([role=status],[role=alert]) {animation:vp-fade 160ms ease-out}
+  .vp-tabs a[aria-current]::before {animation:vp-tab 200ms var(--vp-ease)}
+  .vp-overlay,.vikarie-pass-dialog .app-dialog-overlay {animation:vp-fade 160ms ease-out}
+  .vp-overlay> :last-child,.vikarie-pass-dialog .app-dialog {
+    animation:vp-sheet 240ms var(--vp-ease)
+  }
+  :is(.vp-shell,.vikarie-pass-dialog) :is(a,button) {
+    transition:background-color 150ms,color 150ms,border-color 150ms,opacity 120ms
+  }
+  :is(.vp-shell,.vikarie-pass-dialog) :is(a,button:enabled):active {opacity:.76}
+  .vp-fold[data-open] {
+    display:grid;grid-template-rows:minmax(0,1fr);overflow:clip;
+    transition:grid-template-rows 250ms var(--vp-ease),opacity 160ms ease,visibility 250ms
+  }
+  .vp-fold[data-open=false] {grid-template-rows:minmax(0,0fr);opacity:0;visibility:hidden;pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.vp-shell,.vikarie-pass-dialog) * {transition:none!important;animation:none!important}
+}
+@keyframes vp-fade {from {opacity:0} to {opacity:1}}
+@keyframes vp-sheet {from {transform:translateY(18px)} to {transform:translateY(0)}}
+@keyframes vp-tab {from {transform:scaleX(.4)} to {transform:scaleX(1)}}
 .vp-rail { display:none }
 .vp-brand,.vp-header,.vp-rail a,.vp-tabs a,.vp-signout,.vp-feedback { display:flex; align-items:center; gap:12px }
 .vp-brand { font-size:17px; font-weight:700; gap:8px }

@@ -235,7 +235,7 @@ export default function VikarieNotiser() {
       )}
 
       {vald && (
-        <div className="fixed inset-0 z-[90] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onMouseDown={stäng}>
+        <div className="vp-overlay fixed inset-0 z-[90] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" onMouseDown={stäng}>
           <div
             className="max-h-[88dvh] w-full overflow-y-auto rounded-t-2xl border p-5 shadow-xl sm:max-w-lg sm:rounded-2xl sm:p-6"
             style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}

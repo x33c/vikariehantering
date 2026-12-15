@@ -2,7 +2,11 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Modal } from './ui';
 
-export function VikariePassDialog({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+export function VikariePassDialog({ onClose, children, confirmation }: {
+  onClose: () => void;
+  children: ReactNode;
+  confirmation?: ReactNode;
+}) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // The app scrolls main, not body. Preserve its position while the dialog is open.
@@ -27,5 +31,6 @@ export function VikariePassDialog({ onClose, children }: { onClose: () => void; 
   }, []);
   return createPortal(<div ref={root} className="vikarie-pass-dialog">
     <Modal öppen onStäng={onClose} titel="Pass" bredd="lg">{children}</Modal>
+    {confirmation}
   </div>, document.body);
 }

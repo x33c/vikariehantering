@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Archive, ChevronLeft, ChevronRight, MessageSquare, Paperclip } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Archive, CalendarX2, ChevronLeft, ChevronRight, MessageSquare, Paperclip } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { VikariePassDialog } from '../../components/VikariePassDialog';
+import { Confirm } from '../../components/ui';
 import { passApi, vikariApi, passmeddelandeApi, passTidsändringApi, historikApi, notisApi, passbilagaApi } from '../../lib/api';
 import { useAuth } from '../../hooks/useAuth';
 import type { Vikariepass, Vikarie, Passmeddelande, PassTidsändring, PassBilaga } from '../../types';
@@ -139,6 +140,7 @@ export default function MinaPass() {
   const [pass, setPass] = useState<Vikariepass[]>([]);
   const [meddelandeAntal, setMeddelandeAntal] = useState<Record<string, number>>({});
   const [valtPass, setValtPass] = useState<Vikariepass | null>(null);
+  const öppetPassId = useRef<string | null>(null);
   const [meddelanden, setMeddelanden] = useState<Passmeddelande[]>([]);
   const [bilagor, setBilagor] = useState<PassBilaga[]>([]);
   const [nyttMeddelande, setNyttMeddelande] = useState('');
@@ -148,6 +150,7 @@ export default function MinaPass() {
   const [visaTidigare, setVisaTidigare] = useState(false);
   const [tidsändring, setTidsändring] = useState<PassTidsändring | null>(null);
   const [visaTidsförslag, setVisaTidsförslag] = useState(false);
+  const [avbokning, setAvbokning] = useState<'stängd' | 'bekräfta' | 'skickad'>('stängd');
   const [föreslagenTidFrån, setFöreslagenTidFrån] = useState('');
   const [föreslagenTidTill, setFöreslagenTidTill] = useState('');
   const [tidsändringsAnledning, setTidsändringsAnledning] = useState('');
@@ -200,7 +203,11 @@ export default function MinaPass() {
   }, [användare]);
 
   async function öppnaPass(p: Vikariepass) {
+    öppetPassId.current = p.id;
     setValtPass(p);
+    setAvbokning('stängd');
+    setMeddelanden([]);
+    setTidsändring(null);
     setModalInfo('');
     setModalFel('');
     setNyttMeddelande('');
@@ -215,6 +222,7 @@ export default function MinaPass() {
       passTidsändringApi.hämtaSenasteFörPass(p.id),
       passbilagaApi.lista(p.id),
     ]);
+    if (öppetPassId.current !== p.id) return;
     setMeddelanden((meddelandeRes.data ?? []) as Passmeddelande[]);
     setBilagor((bilagorRes.data ?? []) as PassBilaga[]);
     if (bilagorRes.error) setModalFel('Bilagorna kunde inte hämtas. Försök öppna passet igen.');
@@ -290,7 +298,7 @@ export default function MinaPass() {
   async function uppdateraMeddelanden(passId: string) {
     const ny = await passmeddelandeApi.lista(passId);
     const lista = (ny.data ?? []) as Passmeddelande[];
-    setMeddelanden(lista);
+    if (öppetPassId.current === passId) setMeddelanden(lista);
     setMeddelandeAntal(prev => ({
       ...prev,
       [passId]: lista.filter(m => m.avsandare_roll === 'admin').length,
@@ -318,7 +326,13 @@ export default function MinaPass() {
   }
 
   async function beOmAvbokning() {
-    if (!valtPass || sparar) return;
+    if (!valtPass || sparar || avbokning !== 'bekräfta') return;
+    setAvbokning('stängd');
+    const visarSammaPass = () => öppetPassId.current === valtPass.id;
+    if (ärPassPasserat(valtPass)) {
+      setModalFel('Passet har redan slutat. Ingen förfrågan skickades.');
+      return;
+    }
 
     const text = `Jag behöver avboka passet ${valtPass.datum} ${valtPass.tid_från.slice(0, 5)}-${valtPass.tid_till.slice(0, 5)}.`;
     setSparar(true);
@@ -327,15 +341,18 @@ export default function MinaPass() {
     try {
       const res = await passmeddelandeApi.skapa(valtPass.id, text, 'vikarie');
       if (res.error) {
-        setModalFel('Avbokningsförfrågan kunde inte sparas. Försök igen eller kontakta administratören.');
+        if (visarSammaPass()) setModalFel('Avbokningsförfrågan kunde inte sparas. Försök igen eller kontakta administratören.');
         return;
       }
-      setModalInfo('Din avbokningsförfrågan är sparad. Du är fortfarande bokad tills admin hanterar återbudet.');
+      if (visarSammaPass()) {
+        setAvbokning('skickad');
+        setModalInfo('Din avbokningsförfrågan är sparad. Du är fortfarande bokad tills admin hanterar återbudet.');
+      }
       const notification = await notisApi.skickaAdminAvbokning(valtPass.id);
-      if (notification.error) setModalFel('Förfrågan är sparad, men adminnotisen kunde inte skickas. Kontakta administratören.');
+      if (notification.error && visarSammaPass()) setModalFel('Förfrågan är sparad, men adminnotisen kunde inte skickas. Kontakta administratören.');
       await uppdateraMeddelanden(valtPass.id);
     } catch {
-      setModalFel('Anslutningen avbröts. Kontrollera meddelandena eller kontakta admin innan du skickar igen.');
+      if (visarSammaPass()) setModalFel('Anslutningen avbröts. Kontrollera meddelandena eller kontakta admin innan du skickar igen.');
     } finally {
       setSparar(false);
     }
@@ -425,7 +442,7 @@ export default function MinaPass() {
         <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>
           {['M', 'T', 'O', 'T', 'F', 'L', 'S'].map((dag, index) => <span key={`${dag}-${index}`} className="py-1">{dag}</span>)}
         </div>
-        <div className="mt-1 grid grid-cols-7 gap-1">
+        <div key={kalenderDatum.slice(0, 7)} className="vp-month mt-1 grid grid-cols-7 gap-1">
           {kalenderDagar(kalenderDatum).map((datum, index) => {
             const dagensPass = datum ? passPerDatum[datum] ?? [] : [];
             const harPass = dagensPass.length > 0;
@@ -493,6 +510,7 @@ export default function MinaPass() {
             <button
               type="button"
               onClick={() => setVisaValdaDagensPass(v => !v)}
+              aria-expanded={visaValdaDagensPass}
               className="shrink-0 rounded-xl border px-3 py-2 text-xs font-semibold"
               style={{ borderColor: 'var(--border)', color: 'var(--blue)' }}
             >
@@ -525,8 +543,9 @@ export default function MinaPass() {
                 : 'Välj en markerad dag i kalendern för att se pass.'}
             </p>
           </div>
-        ) : visaValdaDagensPass ? (
-          <div className="mt-3 grid gap-3">
+        ) : (
+          <div className="vp-fold" data-open={visaValdaDagensPass}>
+          <div key={valdDatum} className="vp-daily mt-3 grid gap-3">
             {valdaDagensPass.map(p => (
               <PassKort
                 key={p.id}
@@ -537,10 +556,7 @@ export default function MinaPass() {
               />
             ))}
           </div>
-        ) : (
-          <p className="mt-3 rounded-xl px-3 py-2 text-sm" style={{ background: 'var(--bg)', color: 'var(--text-muted)' }}>
-            Passlistan är dold. Tryck på Visa pass för detaljer.
-          </p>
+          </div>
         )}
         {!visaTidigare && följandePass.length > 0 && (
           <div className="vp-upcoming">
@@ -566,7 +582,17 @@ export default function MinaPass() {
       )}
 
       {valtPass && (
-        <VikariePassDialog onClose={() => setValtPass(null)}>
+        <VikariePassDialog onClose={() => { öppetPassId.current = null; setValtPass(null); }} confirmation={
+          <Confirm
+            öppen={avbokning === 'bekräfta'}
+            farlig
+            titel="Be om avbokning?"
+            text={`Vill du be admin att avboka ditt pass ${formatDatum(valtPass.datum)} kl. ${valtPass.tid_från.slice(0, 5)}–${valtPass.tid_till.slice(0, 5)}? Du är fortfarande bokad tills admin har hanterat din förfrågan.`}
+            bekräftaText="Skicka förfrågan"
+            onBekräfta={beOmAvbokning}
+            onAvbryt={() => setAvbokning('stängd')}
+          />
+        }>
             <h2 className="mb-1 font-semibold capitalize">{formatDatum(valtPass.datum)}</h2>
             <p className="mb-4 text-2xl font-bold">{valtPass.tid_från.slice(0,5)}–{valtPass.tid_till.slice(0,5)}</p>
             <div className="mb-4 grid gap-2 rounded-xl px-3 py-3 text-sm" style={{ background: 'var(--bg)' }}>
@@ -586,13 +612,13 @@ export default function MinaPass() {
             </div>
 
             {modalInfo && (
-              <p className="mb-4 rounded-xl border px-3 py-2 text-sm" style={{ borderColor: 'rgba(34,197,94,0.45)', background: 'rgba(34,197,94,0.12)', color: '#22c55e' }}>
+              <p role="status" className="mb-4 rounded-xl border px-3 py-2 text-sm" style={{ borderColor: 'rgba(34,197,94,0.45)', background: 'rgba(34,197,94,0.12)', color: 'var(--vp-green)' }}>
                 {modalInfo}
               </p>
             )}
 
             {modalFel && (
-              <p className="mb-4 rounded-xl border px-3 py-2 text-sm" style={{ borderColor: 'rgba(239,68,68,0.45)', background: 'rgba(239,68,68,0.12)', color: '#ef4444' }}>
+              <p role="alert" className="mb-4 rounded-xl border px-3 py-2 text-sm" style={{ borderColor: 'rgba(239,68,68,0.45)', background: 'rgba(239,68,68,0.12)', color: 'var(--vp-red)' }}>
                 {modalFel}
               </p>
             )}
@@ -619,6 +645,7 @@ export default function MinaPass() {
                 <button
                   type="button"
                   onClick={() => setVisaTidsförslag(v => !v)}
+                  aria-expanded={visaTidsförslag}
                   className="shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold"
                   style={{ borderColor: 'var(--border)', color: 'var(--blue)' }}
                 >
@@ -626,7 +653,7 @@ export default function MinaPass() {
                 </button>
               </div>
 
-              {visaTidsförslag && (
+              <div className="vp-fold" data-open={visaTidsförslag}>
                 <div className="mt-3 border-t pt-3" style={{ borderColor: 'var(--border)' }}>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="min-w-0 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
@@ -669,17 +696,17 @@ export default function MinaPass() {
                     {sparar ? 'Skickar...' : 'Skicka för godkännande'}
                   </button>
                 </div>
-              )}
+              </div>
             </section>
 
-            <button
-              onClick={beOmAvbokning}
-              disabled={sparar || ärPassPasserat(valtPass)}
-              className="mb-4 w-full rounded-xl border px-4 py-3 text-sm font-semibold disabled:opacity-50"
-              style={{ borderColor: '#ef4444', color: '#ef4444' }}
-            >
-              {ärPassPasserat(valtPass) ? 'Passet är arkiverat' : 'Jag behöver avboka'}
-            </button>
+            {ärPassPasserat(valtPass) || avbokning === 'skickad' ? (
+              <p className="vp-muted mb-4">{ärPassPasserat(valtPass) ? 'Passet är arkiverat' : 'Avbokningsförfrågan skickad'}</p>
+            ) : (
+              <button type="button" className="vp-cancel-request" disabled={sparar}
+                onClick={() => setAvbokning('bekräfta')}>
+                <CalendarX2 size={16}/> Be om avbokning
+              </button>
+            )}
 
             <section className="mb-4 rounded-xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
               <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Bilagor</p>

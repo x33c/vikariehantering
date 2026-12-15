@@ -257,7 +257,7 @@ export default function Tillganglighet() {
       )}
 
       {modalÖppen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 sm:items-center sm:p-4">
+        <div className="vp-overlay fixed inset-0 z-50 flex items-end justify-center overflow-hidden px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 sm:items-center sm:p-4">
           <div className="absolute inset-0 bg-black/40" onClick={() => setModalÖppen(false)} />
           <div className="availability-modal relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md min-w-0 overflow-x-hidden overflow-y-auto rounded-2xl border p-4 shadow-xl sm:p-5" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
             <div className="mb-4 flex items-center justify-between">
@@ -398,7 +398,7 @@ export default function Tillganglighet() {
       )}
 
       {raderaId && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden px-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 sm:items-center sm:p-4">
+        <div className="vp-overlay fixed inset-0 z-50 flex items-end justify-center overflow-hidden px-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 sm:items-center sm:p-4">
           <div className="absolute inset-0 bg-black/40" onClick={() => setRaderaId(null)} />
           <div className="relative w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] overflow-x-hidden rounded-2xl border p-4 shadow-xl sm:w-full sm:max-w-sm sm:p-5" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
             <h2 className="mb-4 text-base font-semibold" style={{ color: 'var(--text)' }}>Ta bort tillgänglighet?</h2>

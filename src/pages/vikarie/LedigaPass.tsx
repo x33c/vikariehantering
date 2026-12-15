@@ -505,7 +505,7 @@ export default function LedigaPass() {
 
 
       {bekräftaTackaNej && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
+        <div className="vp-overlay fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
           <div className="absolute inset-0 bg-black/50" onClick={() => setBekräftaTackaNej(null)} />
           <div className="relative w-full rounded-t-2xl p-5 shadow-xl sm:max-w-sm sm:rounded-2xl" style={{ background: 'var(--bg-card)' }}>
             <h2 className="text-base font-semibold" style={{ color: 'var(--text)' }}>Tacka nej?</h2>
@@ -541,7 +541,7 @@ export default function LedigaPass() {
       )}
 
       {bekräftaBokning && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 sm:items-center sm:p-4">
+        <div className="vp-overlay fixed inset-0 z-50 flex items-end justify-center overflow-hidden px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 sm:items-center sm:p-4">
           <button
             type="button"
             aria-label="Stäng"
