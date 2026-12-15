@@ -6,6 +6,7 @@ import { absenceSchedule } from '../../lib/absenceSchedule';
 import { AbsenceReport } from '../../components/AbsenceReport';
 import { PersonalSelect } from '../../components/PersonalSelect';
 import { MobilePlanningDay, usePlanningDay } from '../../components/MobilePlanningDay';
+import { usePeriodMotion } from '../../components/PeriodMotion';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
 import { frånvaroApi, personalApi, passApi, historikApi, vikariApi, notisApi } from '../../lib/api';
@@ -1107,6 +1108,8 @@ export default function Franvaro() {
 
   const veckaStart = startPåVecka(kalenderDatum);
   const [mobilDag, setMobilDag] = usePlanningDay(veckaStart);
+  const weekRef = usePeriodMotion(veckaStart);
+  const dayRef = usePeriodMotion(mobilDag);
   const mobil = useMediaQuery('(max-width: 767px)');
   const kalenderDagar = useMemo(
     () => Array.from({ length: 5 }, (_, index) => läggTillDagar(veckaStart, index)),
@@ -1261,7 +1264,7 @@ export default function Franvaro() {
         </div>
 
         <MobilePlanningDay days={kalenderDagar} selected={mobilDag} counts={kalenderDagar.map(dag => frånvaroPerDag.get(dag)?.length ?? 0)} onSelect={setMobilDag} />
-        <div className="space-y-2 md:hidden" data-testid="mobile-absence-day">
+        <div ref={dayRef} className="space-y-2 md:hidden" data-testid="mobile-absence-day">
           {kalenderDagar
             .filter((dag) => dag === mobilDag)
             .map((dag) => {
@@ -1309,7 +1312,7 @@ export default function Franvaro() {
             })}
         </div>
 
-        <div className="ad-absences hidden grid-cols-1 gap-2 md:grid md:grid-cols-2 xl:grid-cols-5">
+        <div ref={weekRef} className="ad-absences hidden grid-cols-1 gap-2 md:grid md:grid-cols-2 xl:grid-cols-5">
           {kalenderDagar.map((dag) => {
             const dagensFrånvaro = sorteraDagensFrånvaro(dag);
             const ärIdag = dag === datumIdag();

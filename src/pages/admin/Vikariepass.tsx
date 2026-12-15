@@ -1,6 +1,6 @@
 import { Check, ChevronDown, Lock, LockOpen, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { visaKommentar } from '../../lib/display';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { passApi, historikApi, vikariApi, notisApi, personalApi, frånvaroApi, passmeddelandeApi, passTidsändringApi, passbilagaApi } from '../../lib/api';
 import type { Bemanning, Frånvaro, PassStatus, Vikarie, Passhistorik, Personal, VikarieTillgänglighet, Schemarad, Passmeddelande, PassTidsändring, PassBilaga } from '../../types';
@@ -13,6 +13,7 @@ import { useDeclinedShifts, declineText, confirmDeclines } from '../../hooks/use
 import { CopyShiftsModal } from '../../components/CopyShiftsModal';
 import { SwapShiftsModal } from '../../components/SwapShiftsModal';
 import { MobilePlanningDay, usePlanningDay } from '../../components/MobilePlanningDay';
+import { PeriodLoading, usePeriodMotion } from '../../components/PeriodMotion';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { subscribeShiftUpdates } from '../../lib/shiftEvents';
 
@@ -2685,6 +2686,10 @@ export default function Bemanning() {
   const [döljPasserade, setDöljPasserade] = useState(false);
   const [veckaStart, setVeckaStart] = useState(() => standardVeckaStartIso());
   const [mobilDag, setMobilDag] = usePlanningDay(veckaStart);
+  const [laddadVecka, setLaddadVecka] = useState(veckaStart);
+  const senasteHämtning = useRef(0);
+  const weekRef = usePeriodMotion(veckaStart, laddadVecka === veckaStart);
+  const dayRef = usePeriodMotion(mobilDag, laddadVecka === veckaStart);
   const mobil = useMediaQuery('(max-width: 767px)');
   const [lastaDagar, setLastaDagar] = useState<Set<string>>(() => lasLastaDagar());
   const [valda, setValda] = useState<Set<string>>(new Set());
@@ -2719,6 +2724,7 @@ export default function Bemanning() {
   }, [lastaDagar]);
 
   const ladda = useCallback(async () => {
+    const hämtning = ++senasteHämtning.current;
     const veckaSlutFörFrånvaro = läggTillDagarIso(veckaStart, 4);
     const veckohämtning = passApi.lista({ datumFrån: veckaStart, datumTill: veckaSlutFörFrånvaro });
     const [pRes, vRes, perRes, fRes, veckaPassRes] = await Promise.all([
@@ -2732,7 +2738,9 @@ export default function Bemanning() {
       frånvaroApi.lista(veckaStart, veckaSlutFörFrånvaro),
       veckohämtning,
     ]);
+    if (hämtning !== senasteHämtning.current) return;
     const passLista = (pRes.data ?? []) as Bemanning[];
+    setLaddadVecka(veckaStart);
     setPass(passLista);
     setVikarier((vRes.data ?? []) as Vikarie[]);
     setPersonal((perRes.data ?? []) as Personal[]);
@@ -2743,6 +2751,7 @@ export default function Bemanning() {
     const aktivaBokningar = passLista.filter(passrad =>
       !!passrad.vikarie_id && (passrad.status === 'bokat' || passrad.status === 'bekräftat'));
     const meddelandeRes = await passmeddelandeApi.listaVikariemeddelanden(aktivaBokningar.map(p => p.id));
+    if (hämtning !== senasteHämtning.current) return;
     for (const meddelande of meddelandeRes.data ?? []) {
       if (ärAvbokningsförfrågan(meddelande.meddelande)) avbokningsIds.add(meddelande.pass_id);
     }
@@ -3353,7 +3362,7 @@ export default function Bemanning() {
           </div>
         </section>
 
-        {snabbFilter === 'arkiv' && filtreradeGrupper.length === 0 ? (
+        {laddadVecka !== veckaStart ? <PeriodLoading /> : snabbFilter === 'arkiv' && filtreradeGrupper.length === 0 ? (
           <TomtTillstånd text="Inga vikariepass matchar filtret." />
         ) : snabbFilter === 'arkiv' ? (
           <div className="space-y-3">
@@ -3379,7 +3388,7 @@ export default function Bemanning() {
         ) : (
           <>
               <MobilePlanningDay days={veckodagar} selected={mobilDag} counts={grupperPerDag.map(dag => dag.grupper.length)} onSelect={setMobilDag} disabled={massSparar} />
-              <div className="space-y-3 md:hidden" data-testid="mobile-staffing-day">
+              <div ref={dayRef} className="space-y-3 md:hidden" data-testid="mobile-staffing-day">
                 {synligaDagar.filter(dag => dag.datum === mobilDag).map(({ datum, grupper }) => {
                   const passförslag = frånvaroFörslagPerDag.get(datum) ?? [];
                   const dagLast = arDagLast(datum);
@@ -3470,7 +3479,8 @@ export default function Bemanning() {
               </div>
 
               <div
-                className="bemanning-kalender-grid hidden gap-2 transition-[grid-template-columns,opacity] duration-300 ease-out md:grid md:[grid-template-columns:repeat(var(--bemanning-kolumner-md),minmax(0,1fr))] xl:[grid-template-columns:repeat(var(--bemanning-kolumner),minmax(0,1fr))]"
+                ref={weekRef}
+                className="bemanning-kalender-grid hidden gap-2 md:grid md:[grid-template-columns:repeat(var(--bemanning-kolumner-md),minmax(0,1fr))] xl:[grid-template-columns:repeat(var(--bemanning-kolumner),minmax(0,1fr))]"
                 style={{ ['--bemanning-kolumner']: kalenderKolumner, ['--bemanning-kolumner-md']: kalenderKolumnerMd } as any}
               >
                 {synligaDagar.map(({ datum, grupper }) => {

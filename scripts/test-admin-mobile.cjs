@@ -34,6 +34,12 @@ async function prepare(browser, width, height) {
     if (path.endsWith('/vikarier')) data = [{ id: 'sub', profil_id: 'sub-profile', namn: 'Testvikarie Med Långt Namn', aktiv: true }];
     if (path.endsWith('/vikariepass')) data = shifts.filter(p => p.personal_id !== 'person-1');
     if (path.endsWith('/vikariepass') && context.testSuggestions) data = data.slice(0, -5);
+    if (path.endsWith('/vikariepass') && context.delayWeek) {
+      const delay = context.delayWeek;
+      context.delayWeek = null;
+      await delay;
+      data = [];
+    }
     if (path.endsWith('/frånvaro')) data = [...people.map(p => ({ id: `absence-${p.id}`, personal_id: p.id, personal: p, datum_från: date, datum_till: date, hel_dag: true, anteckning: p.id === 'person-1' ? 'Ingen vikarie behövs' : null })), { id: 'previous-absence', personal_id: followUpPerson.id, personal: followUpPerson, datum_från: previous.toLocaleDateString('sv-SE'), datum_till: previous.toLocaleDateString('sv-SE'), hel_dag: true }];
     if (reportQuery && context.reportPagination) {
       const offset = Number(url.searchParams.get('offset') || 0);
@@ -95,6 +101,41 @@ async function checkShiftSelection(page, touch) {
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
+}
+async function checkWeekMotion(page, route) {
+  const next = page.getByRole('button', { name: 'Nästa vecka', exact: true });
+  const previous = page.getByRole('button', { name: 'Föregående vecka', exact: true });
+  await next.waitFor();
+  const position = await next.boundingBox();
+  async function checkMove(button, direction) {
+    await button.click();
+    await page.waitForFunction(direction => document.getAnimations().some(animation => {
+      const effect = animation.effect;
+      return effect?.target?.tagName === 'DIV' &&
+        effect.getKeyframes()[0]?.transform === 'translateX(' + direction * 12 + 'px)';
+    }), direction, { timeout: 5000 });
+    const after = await next.boundingBox();
+    assert(Math.abs(position.x - after.x) < 1 && Math.abs(position.y - after.y) < 1, route + ': navigation moved');
+  }
+  await checkMove(next, 1);
+  await checkMove(previous, -1);
+  if (route !== 'franvaro') {
+    let release;
+    page.context().delayWeek = new Promise(resolve => { release = resolve; });
+    const waiting = page.waitForRequest(req => req.url().includes('/rest/v1/vikariepass?'));
+    await next.click();
+    const delayedRequest = await waiting;
+    await page.locator('.period-loading').waitFor();
+    if (route === 'utskick') assert(await page.getByRole('button', { name: 'Skicka mail' }).isDisabled());
+    await previous.click();
+    await page.locator('.period-loading').waitFor({ state: 'hidden' });
+    release();
+    await (await delayedRequest.response()).finished();
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.locator('.period-loading').count(), 0, 'Late data must not replace the chosen week');
+    if (route === 'vikariepass') assert(await page.locator('.ad-shift:visible').count() > 0);
+    else assert(await page.getByRole('button', { name: 'Skicka mail' }).isEnabled());
+  }
 }
 async function checkRegisterTabs(page) {
   const nav = page.getByRole('navigation', { name: 'Personregister' });
@@ -174,6 +215,7 @@ async function checkDialog(page, name) {
         await page.locator('.admin-content').waitFor();
         await page.waitForFunction(() => document.querySelector('.admin-content')?.innerText.trim().length > 15);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${route} ${width}: page overflow`);
+        if (['vikariepass', 'franvaro', 'utskick'].includes(route)) await checkWeekMotion(page, route);
         if (route === 'vikariepass') {
           if (width < 768) {
             const day = page.getByTestId('mobile-staffing-day');

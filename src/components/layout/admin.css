@@ -180,7 +180,9 @@
 .ad-absence>div:last-child>span {color:var(--text-muted)!important;padding:4px 7px;border-radius:5px}
 .ad-absence>div:last-child>span[style*="34, 197, 94"] {color:var(--ad-green)!important}
 .ad-absence>div:last-child>button {margin-left:auto;font-size:12px;padding:5px 8px}
-.admin-shell[data-page=register] .admin-main {scrollbar-gutter:stable}
+.admin-shell:is([data-page=register],[data-page=vikariepass],[data-page=franvaro],[data-page=utskick]) .admin-main {
+  scrollbar-gutter:stable;
+}
 .register-tabs {--register-gap:6px;position:relative;gap:var(--register-gap)}
 .register-tabs::before {
   content:"";position:absolute;inset:0;grid-column:1/2;border-radius:8px;
@@ -191,14 +193,14 @@
 .register-tabs a:hover {color:var(--text)}
 .register-tabs a[aria-current] {color:var(--accent)}
 .register-content {overflow-x:clip}
-.register-loading {height:3px;margin:24px auto;width:80px;border-radius:3px;background:var(--border);overflow:hidden}
-.register-loading::before {content:"";display:block;width:40%;height:100%;border-radius:inherit;background:var(--accent)}
+.register-loading,.period-loading {flex:none;height:3px;margin:24px auto;width:80px;border-radius:3px;background:var(--border);overflow:hidden}
+.register-loading::before,.period-loading::before {content:"";display:block;width:40%;height:100%;border-radius:inherit;background:var(--accent)}
 @media (prefers-reduced-motion:no-preference) {
   .register-tabs::before {transition:transform 300ms cubic-bezier(.22,.75,.3,1)}
   .register-tabs a {transition:color 180ms ease}
   .register-panel {animation:register-enter 240ms cubic-bezier(.22,.75,.3,1)}
-  .register-loading {animation:register-fade 140ms ease 180ms backwards}
-  .register-loading::before {animation:register-progress 850ms ease-in-out infinite alternate}
+  .register-loading,.period-loading {animation:register-fade 140ms ease 180ms backwards}
+  .register-loading::before,.period-loading::before {animation:register-progress 850ms ease-in-out infinite alternate}
 }
 @keyframes register-enter {
   from {opacity:0;transform:translateX(var(--register-offset,0px))}

@@ -380,21 +380,6 @@ tbody tr:nth-child(even) {
       opacity 180ms ease;
   }
 
-  .bemanning-dag {
-    animation: bemanning-dag-in 180ms ease-out;
-  }
-}
-
-@keyframes bemanning-dag-in {
-  from {
-    opacity: 0;
-    transform: translateY(5px) scale(0.995);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
 }
 
 /* Frånvaro desktop: lägg sök-/listpanelen på samma höjd som rubriken. */

@@ -2,6 +2,7 @@ import { RefreshCw, Send } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RecipientList } from '../../components/RecipientList';
+import { PeriodLoading, usePeriodMotion } from '../../components/PeriodMotion';
 import { absencesToFollowUp, previousWorkday } from '../../lib/absenceFollowUp';
 import { frånvaroApi, passApi, vikariApi, personalApi, historikApi } from '../../lib/api';
 import { withdrawalBookings, appendWithdrawnNames, activeWithdrawals, isPamoja, pamojaName, type WithdrawalRow } from '../../lib/withdrawalReport';
@@ -523,7 +524,7 @@ export default function Utskick() {
   const [vikarier, setVikarier] = useState<Vikarie[]>([]);
   const [personal, setPersonal] = useState<Personal[]>([]);
   const [celler, setCeller] = useState<Record<string, string>>({});
-  const [laddar, setLaddar] = useState(true);
+  const [laddadVecka, setLaddadVecka] = useState<string | null>(null);
   const [sparar, setSparar] = useState(false);
   const [uppdaterar, setUppdaterar] = useState(false);
   const [kopierat, setKopierat] = useState(false);
@@ -536,6 +537,10 @@ export default function Utskick() {
   const dagar = useMemo(() => [0, 1, 2, 3, 4].map((i) => läggTillDagar(start, i)), [start]);
   const startIso = iso(dagar[0]);
   const slutIso = iso(dagar[4]);
+  const laddar = laddadVecka !== startIso;
+  const låsVeckobyte = kontrollerar || uppdaterar || sparar || skickar || tarBortÅterbud;
+  const weekRef = usePeriodMotion(startIso, !laddar);
+  const mobileWeekRef = usePeriodMotion(startIso, !laddar);
   const kontrollPoster = useMemo(() => kontrollDatum ? absencesToFollowUp(kontrollFrånvaro, kontrollDatum) : [], [kontrollFrånvaro, kontrollDatum]);
 
   async function kontrolleraUtskick() {
@@ -583,9 +588,11 @@ export default function Utskick() {
   const aktuellRutaStorlek = rutaStorlekKlasser[rutaStorlek];
 
   useEffect(() => {
+    let aktiv = true;
     async function ladda() {
-      setLaddar(true);
       setFel('');
+      setUppdateringsInfo('');
+      setKopierat(false);
 
       const [fRes, pRes, vRes, perRes, cRes, eRes, aRes] = await Promise.all([
         frånvaroApi.lista(startIso, slutIso),
@@ -596,6 +603,7 @@ export default function Utskick() {
         supabase.from('utskick_celler').select('*').eq('datum', GLOBAL_CELL_DATE).in('typ', extraTyper),
         historikApi.återbudFörPeriod(startIso, slutIso),
       ]);
+      if (!aktiv) return;
 
       const frånvaroData = (fRes.data ?? []) as Frånvaro[];
       const passData = (pRes.data ?? []) as Vikariepass[];
@@ -620,10 +628,11 @@ export default function Utskick() {
         setCeller(map);
       }
 
-      setLaddar(false);
+      setLaddadVecka(startIso);
     }
 
     ladda();
+    return () => { aktiv = false; };
   }, [startIso, slutIso]);
 
   function grundText(
@@ -864,7 +873,7 @@ export default function Utskick() {
     window.location.href = `mailto:?subject=${encodeURIComponent(ämne)}`;
   }
 
-  if (laddar) return <LaddaSida />;
+  if (laddadVecka === null) return <LaddaSida />;
 
   return (
     <div className="flex min-h-full flex-col overflow-hidden p-2 pb-24 sm:p-3 lg:p-4">
@@ -877,49 +886,24 @@ export default function Utskick() {
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-          <Button variant="secondary" onClick={uppdateraFrånvaroOchBemanning} loading={uppdaterar} disabled={tarBortÅterbud}><RefreshCw size={15}/>Uppdatera</Button>
-          <Button onClick={kontrolleraUtskick} loading={kontrollerar} disabled={återbudFel || uppdaterar || tarBortÅterbud}><Send size={15}/>{kopierat ? 'Kopierat' : 'Skicka mail'}</Button>
+          <Button variant="secondary" onClick={uppdateraFrånvaroOchBemanning} loading={uppdaterar} disabled={laddar || tarBortÅterbud}><RefreshCw size={15}/>Uppdatera</Button>
+          <Button onClick={kontrolleraUtskick} loading={kontrollerar} disabled={laddar || återbudFel || uppdaterar || tarBortÅterbud}><Send size={15}/>{kopierat ? 'Kopierat' : 'Skicka mail'}</Button>
         </div>
       </div>
 
       <RecipientList />
-      {withdrawalBookings(återbud, pass).length > 0 && (
-        <details className="mb-2 border-b py-2" style={{ borderColor: 'var(--border)' }}>
-          <summary className="cursor-pointer text-sm font-semibold">Återbudsmarkeringar ({withdrawalBookings(återbud, pass).length})</summary>
-          <div className="mt-2 divide-y" style={{ borderColor: 'var(--border)' }}>
-            {withdrawalBookings(återbud, pass).map(booking => (
-              <div key={`${booking.id}:${booking.vikarie_id}:${booking.datum}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                <span>{vikarier.find(v => v.id === booking.vikarie_id)?.namn ?? 'Okänd vikarie'} · {booking.datum} · {tid(booking.tid_från)}–{tid(booking.tid_till)}</span>
-                <Button size="sm" variant="secondary" disabled={tarBortÅterbud || uppdaterar || återbudFel} onClick={() => taBortÅterbudsmarkering(booking)}>Ta bort återbudsmarkering</Button>
-              </div>
-            ))}
-          </div>
-        </details>
-      )}
-
-      {uppdateringsInfo && (
-        <div className="mb-2 rounded-xl border px-3 py-2 text-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
-          <p>{uppdateringsInfo}</p>
-          {uppdateringsDetaljer.length > 0 && (
-            <p className="mt-1 text-xs" style={{ color: 'var(--text-subtle)' }}>
-              Ändrat: {uppdateringsDetaljer.slice(0, 8).join(', ')}
-              {uppdateringsDetaljer.length > 8 ? ` + ${uppdateringsDetaljer.length - 8} till` : ''}
-            </p>
-          )}
-        </div>
-      )}
 
       <div className="mb-2 flex flex-col gap-2 rounded-xl border px-3 py-2 sm:flex-row sm:items-center sm:justify-between" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <div className="grid grid-cols-3 gap-1.5 sm:flex sm:gap-2">
-          <Button variant="secondary" size="sm" disabled={kontrollerar} onClick={() => bytVecka(-1)}>
+          <Button aria-label="Föregående vecka" variant="secondary" size="sm" disabled={låsVeckobyte} onClick={() => bytVecka(-1)}>
             <PeriodIkon typ="föregående" />
             <span className="hidden min-[390px]:inline">Föregående</span>
           </Button>
-          <Button variant="secondary" size="sm" disabled={kontrollerar} onClick={() => setVeckaStart(standardVeckaStart())}>
+          <Button variant="secondary" size="sm" disabled={låsVeckobyte} onClick={() => setVeckaStart(standardVeckaStart())}>
             <PeriodIkon typ="idag" />
             <span>Idag</span>
           </Button>
-          <Button variant="secondary" size="sm" disabled={kontrollerar} onClick={() => bytVecka(1)}>
+          <Button aria-label="Nästa vecka" variant="secondary" size="sm" disabled={låsVeckobyte} onClick={() => bytVecka(1)}>
             <span className="hidden min-[390px]:inline">Nästa</span>
             <PeriodIkon typ="nästa" />
           </Button>
@@ -954,22 +938,49 @@ export default function Utskick() {
             <input
               type="date"
               value={veckaStart}
-              onChange={(e) => setVeckaStart(iso(startPåVecka(new Date(`${e.target.value}T12:00:00`))))}
+              disabled={låsVeckobyte}
+              onChange={(e) => { if (e.target.value) setVeckaStart(iso(startPåVecka(new Date(`${e.target.value}T12:00:00`)))); }}
               className="rounded-xl border px-3 py-2 text-sm"
               style={{ background: 'var(--input-bg)', color: 'var(--text)', borderColor: 'var(--border)' }}
             />
-            <Button variant="secondary" size="sm" onClick={sparaCeller} loading={sparar}>Spara text</Button>
+            <Button variant="secondary" size="sm" disabled={laddar} onClick={sparaCeller} loading={sparar}>Spara text</Button>
           </div>
         </details>
       </div>
 
+      {laddar ? <PeriodLoading /> : <>
+      {withdrawalBookings(återbud, pass).length > 0 && (
+        <details className="mb-2 border-b py-2" style={{ borderColor: 'var(--border)' }}>
+          <summary className="cursor-pointer text-sm font-semibold">Återbudsmarkeringar ({withdrawalBookings(återbud, pass).length})</summary>
+          <div className="mt-2 divide-y" style={{ borderColor: 'var(--border)' }}>
+            {withdrawalBookings(återbud, pass).map(booking => (
+              <div key={`${booking.id}:${booking.vikarie_id}:${booking.datum}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <span>{vikarier.find(v => v.id === booking.vikarie_id)?.namn ?? 'Okänd vikarie'} · {booking.datum} · {tid(booking.tid_från)}–{tid(booking.tid_till)}</span>
+                <Button size="sm" variant="secondary" disabled={tarBortÅterbud || uppdaterar || återbudFel} onClick={() => taBortÅterbudsmarkering(booking)}>Ta bort återbudsmarkering</Button>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
+
+      {uppdateringsInfo && (
+        <div className="mb-2 rounded-xl border px-3 py-2 text-sm" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
+          <p>{uppdateringsInfo}</p>
+          {uppdateringsDetaljer.length > 0 && (
+            <p className="mt-1 text-xs" style={{ color: 'var(--text-subtle)' }}>
+              Ändrat: {uppdateringsDetaljer.slice(0, 8).join(', ')}
+              {uppdateringsDetaljer.length > 8 ? ` + ${uppdateringsDetaljer.length - 8} till` : ''}
+            </p>
+          )}
+        </div>
+      )}
       {fel && (
         <div className="mb-3 rounded-xl border px-4 py-3 text-sm" style={{ borderColor: '#f97316', background: 'rgba(249,115,22,0.12)', color: '#fb923c' }}>
           {fel}
         </div>
       )}
 
-      <div className="hidden flex-1 overflow-auto rounded-xl border md:block" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
+      <div ref={weekRef} className="hidden flex-1 overflow-auto rounded-xl border md:block" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
         <table className="min-w-[1180px] w-full border-collapse text-sm" style={{ color: 'var(--text)' }}>
           <thead>
             <tr>
@@ -1022,7 +1033,7 @@ export default function Utskick() {
         </table>
       </div>
 
-      <div className="flex flex-1 snap-x gap-3 overflow-x-auto pb-3 md:hidden">
+      <div ref={mobileWeekRef} className="flex flex-1 snap-x gap-3 overflow-x-auto pb-3 md:hidden">
         {dagar.map((dag) => {
           const datum = iso(dag);
 
@@ -1119,6 +1130,7 @@ export default function Utskick() {
         </div>
       </details>
 
+      </>}
       <Modal öppen={kontrollÖppen} onStäng={() => { if (!skickar) setKontrollÖppen(false); }} titel="Kontrollera fortsatt frånvaro" bredd="lg">
         <div className="space-y-4">
           <Select label="Utskicksdag" value={kontrollDatum} disabled={skickar} onChange={e => { setKontrollDatum(e.target.value); setKontrollerade(new Set()); }}>
