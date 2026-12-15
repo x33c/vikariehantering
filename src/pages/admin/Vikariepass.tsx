@@ -3442,10 +3442,12 @@ export default function Bemanning() {
                       )}
 
                       {!dagLast && passförslag.length > 0 && (
-                        <div className="mb-2 rounded-2xl border px-3 py-2" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
-                          <p className="mb-2 text-xs font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>Frånvaro utan pass</p>
-                          <div className="space-y-1.5">
-                            {passförslag.slice(0, 4).map((frånvaro) => (
+                        <details className="mb-2 rounded-lg border" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
+                          <summary className="cursor-pointer px-3 py-3 text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                            Frånvaro utan pass ({passförslag.length})
+                          </summary>
+                          <div className="space-y-1.5 px-2 pb-2">
+                            {passförslag.map((frånvaro) => (
                               <button key={`${frånvaro.id}_${datum}`} type="button" onClick={() => öppnaSkapaPass(datum, frånvaro)} className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left" style={{ background: 'var(--bg)' }}>
                                 <span className="min-w-0">
                                   <span className="block truncate text-sm font-semibold" style={{ color: 'var(--text)' }}>{frånvaro.personal?.namn ?? 'Okänd person'}</span>
@@ -3455,7 +3457,7 @@ export default function Bemanning() {
                               </button>
                             ))}
                           </div>
-                        </div>
+                        </details>
                       )}
 
                       {grupper.length === 0 ? (

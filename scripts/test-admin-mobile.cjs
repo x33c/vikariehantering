@@ -33,6 +33,7 @@ async function prepare(browser, width, height) {
     if (path.endsWith('/arbetslag')) data = [{ id: 'team', namn: 'Åk.1', aktiv: true }];
     if (path.endsWith('/vikarier')) data = [{ id: 'sub', profil_id: 'sub-profile', namn: 'Testvikarie Med Långt Namn', aktiv: true }];
     if (path.endsWith('/vikariepass')) data = shifts.filter(p => p.personal_id !== 'person-1');
+    if (path.endsWith('/vikariepass') && context.testSuggestions) data = data.slice(0, -5);
     if (path.endsWith('/frånvaro')) data = [...people.map(p => ({ id: `absence-${p.id}`, personal_id: p.id, personal: p, datum_från: date, datum_till: date, hel_dag: true, anteckning: p.id === 'person-1' ? 'Ingen vikarie behövs' : null })), { id: 'previous-absence', personal_id: followUpPerson.id, personal: followUpPerson, datum_från: previous.toLocaleDateString('sv-SE'), datum_till: previous.toLocaleDateString('sv-SE'), hel_dag: true }];
     if (reportQuery && context.reportPagination) {
       const offset = Number(url.searchParams.get('offset') || 0);
@@ -116,11 +117,27 @@ async function checkDialog(page, name) {
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
       for (const route of ['vikariepass', 'franvaro', 'register/vikarier', 'register/personal', 'register/konton', 'import', 'historik', 'utskick', 'export', 'datastadning', 'notiser']) {
+        context.testSuggestions = route === 'vikariepass' && width < 768;
         await page.goto(`http://127.0.0.1:5178/admin/${route}`);
         await page.locator('.admin-content').waitFor();
         await page.waitForFunction(() => document.querySelector('.admin-content')?.innerText.trim().length > 15);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${route} ${width}: page overflow`);
         if (route === 'vikariepass') {
+          if (width < 768) {
+            const day = page.getByTestId('mobile-staffing-day');
+            const summary = day.locator('summary').filter({ hasText: 'Frånvaro utan pass (5)' });
+            const suggestions = day.locator('details button');
+            await summary.waitFor({ timeout: 5000 });
+            assert.equal(await suggestions.first().isVisible(), false);
+            await summary.tap();
+            assert.equal(await suggestions.count(), 5);
+            await suggestions.last().tap();
+            await page.getByRole('dialog').waitFor();
+            await page.keyboard.press('Escape');
+            await page.getByRole('dialog').waitFor({ state: 'hidden' });
+            await summary.tap();
+            assert.equal(await suggestions.first().isVisible(), false);
+          }
           await checkShiftSelection(page, width < 1024);
           await page.getByRole('button', { name: /^\+ Pass$/ }).first().click();
           await page.getByRole('button', { name: /Veckopass/ }).click();
