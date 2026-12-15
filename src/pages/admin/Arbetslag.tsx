@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { arbetslagApi, personalApi } from '../../lib/api';
 import type { Arbetslag, Personal, NyArbetslag, NyPersonal } from '../../types';
 import {
-  Button, Input, Select, Modal, Confirm, TomtTillstånd, LaddaSida, Alert
+  Button, Input, Select, Modal, Confirm, TomtTillstånd, Alert
 } from '../../components/ui';
+import { RegisterLoading } from './Register';
 
 function PersonalModal({
   öppen, onStäng, personal, arbetslag, onSparad,
@@ -337,10 +338,10 @@ export default function Arbetslag() {
     setRaderaMarkerade(false);
   }
 
-  if (laddar) return <LaddaSida />;
+  if (laddar) return <RegisterLoading />;
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-8">
+    <div className="register-panel px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-subtle)' }}>

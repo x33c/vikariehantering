@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { notisApi, vikariApi } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import { Alert, Modal } from '../../components/ui';
+import { RegisterLoading } from './Register';
 import type { Vikarie, NyVikarie, VikarieTillgänglighet } from '../../types';
 import { VECKODAG_LABELS } from '../../types';
 import { hämtaVikarieUppdateringar } from '../../lib/uppdateringar';
@@ -923,14 +924,10 @@ export default function Vikarier() {
     setMassText('');
   }
 
-  if (laddar) return (
-    <div className="flex h-64 items-center justify-center">
-      <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-    </div>
-  );
+  if (laddar) return <RegisterLoading />;
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-8">
+    <div className="register-panel px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold" style={{ color: 'var(--text)' }}>Vikarier</h1>
         <button onClick={() => setModal({ öppen: true })}

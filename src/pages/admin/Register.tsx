@@ -1,4 +1,5 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Suspense, useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { NavLink, Outlet, matchPath, useLocation } from 'react-router-dom';
 
 const tabs = [
   { to: '/admin/register/vikarier', label: 'Vikarier', beskrivning: 'Inloggning och kontakt' },
@@ -6,7 +7,22 @@ const tabs = [
   { to: '/admin/register/konton', label: 'Admin', beskrivning: 'Administratörer' },
 ];
 
+export function RegisterLoading() {
+  return <div className="register-loading" role="status"><span className="sr-only">Laddar personer</span></div>;
+}
+
 export default function Register() {
+  const { pathname } = useLocation();
+  const active = Math.max(0, tabs.findIndex(tab => matchPath(tab.to, pathname)));
+  const previous = useRef(active);
+  const content = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const direction = Math.sign(active - previous.current);
+    content.current?.style.setProperty('--register-offset', `${direction * 12}px`);
+    previous.current = active;
+  }, [active]);
+
   return (
     <div className="pb-6 pt-2">
       <div className="space-y-4 px-2 sm:px-4 lg:px-5">
@@ -19,27 +35,25 @@ export default function Register() {
         </div>
 
         <div className="rounded-2xl border p-1.5" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
-          <div className="grid grid-cols-3 gap-1.5">
+          <nav aria-label="Personregister" className="register-tabs grid grid-cols-3"
+            style={{ '--register-index': active } as CSSProperties}>
             {tabs.map((tab) => (
               <NavLink
                 key={tab.to}
                 to={tab.to}
-                className="min-w-0 rounded-xl px-2 py-2.5 text-center text-sm font-semibold transition sm:px-3 sm:text-left"
-                style={({ isActive }) => ({
-                  background: isActive ? 'var(--nav-active)' : 'transparent',
-                  color: isActive ? 'var(--nav-active-text)' : 'var(--text-muted)',
-                  boxShadow: isActive ? '0 0 0 2px var(--nav-active-ring-soft)' : 'none',
-                })}
+                className="relative min-w-0 rounded-xl px-2 py-2.5 text-center text-sm font-semibold sm:px-3 sm:text-left"
               >
                 <span className="block">{tab.label}</span>
                 <span className="mt-0.5 hidden text-xs font-medium opacity-70 sm:block">{tab.beskrivning}</span>
               </NavLink>
             ))}
-          </div>
+          </nav>
         </div>
       </div>
 
-      <Outlet />
+      <div ref={content} className="register-content">
+        <Suspense fallback={<RegisterLoading />}><Outlet /></Suspense>
+      </div>
     </div>
   );
 }

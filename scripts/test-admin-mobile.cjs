@@ -96,6 +96,38 @@ async function checkShiftSelection(page, touch) {
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
 }
+async function checkRegisterTabs(page) {
+  const nav = page.getByRole('navigation', { name: 'Personregister' });
+  const links = nav.getByRole('link');
+  const panel = page.locator('.register-panel');
+  await panel.waitFor();
+  const initial = await nav.boundingBox();
+  async function checkActive(heading) {
+    await panel.getByRole('heading', { name: heading, exact: true }).waitFor();
+    const aligned = await nav.evaluate(async el => {
+      await Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished));
+      const marker = getComputedStyle(el, '::before');
+      const active = el.querySelector('a[aria-current]').getBoundingClientRect();
+      const x = el.getBoundingClientRect().left + new DOMMatrix(marker.transform).m41;
+      return Math.abs(x - active.left) < 1 && Math.abs(parseFloat(marker.width) - active.width) < 1;
+    });
+    assert(aligned, 'Register marker must align with the active link');
+    assert.deepEqual(await nav.boundingBox(), initial, 'Tab bar moved while changing lists');
+  }
+  await checkActive('Vikarier');
+  await links.nth(1).click();
+  await links.nth(2).click();
+  await checkActive('Admin-konton');
+  await page.goBack();
+  await checkActive('Personal');
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).getPropertyValue('--register-offset')), '-12px');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await links.first().press('Enter');
+  await checkActive('Vikarier');
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).animationName), 'none');
+  assert.equal(await nav.evaluate(el => getComputedStyle(el, '::before').transitionDuration), '0s');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
 async function checkDialog(page, name) {
   const dialog = page.getByRole('dialog').last();
   await dialog.waitFor();
@@ -227,6 +259,7 @@ async function checkDialog(page, name) {
           await page.getByRole('button', { name: '+ Ny frånvaro', exact: true }).click();
           await checkDialog(page, `absence-${width}`);
         }
+        if (route === 'register/vikarier') await checkRegisterTabs(page);
         if (route === 'utskick') {
           await page.getByRole('button', { name: 'Skicka mail', exact: true }).click();
           const review = page.getByRole('dialog', { name: 'Kontrollera fortsatt frånvaro' });

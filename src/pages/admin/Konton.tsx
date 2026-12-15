@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { profilApi } from '../../lib/api';
 import { supabase } from '../../lib/supabase';
 import type { Profil, UserRoll } from '../../types';
-import { Alert, Button, LaddaSida, Select, Modal } from '../../components/ui';
+import { Alert, Button, Select, Modal } from '../../components/ui';
+import { RegisterLoading } from './Register';
 
 export default function Konton() {
   const [profiler, setProfiler] = useState<Profil[]>([]);
@@ -74,10 +75,10 @@ export default function Konton() {
     else setMeddelande(`Lösenordsåterställning skickad till ${epost}.`);
   }
 
-  if (laddar) return <LaddaSida />;
+  if (laddar) return <RegisterLoading />;
 
   return (
-    <div className="px-4 py-6 sm:px-6 lg:px-8">
+    <div className="register-panel px-4 py-6 sm:px-6 lg:px-8">
       <div className="mb-6">
         <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-subtle)' }}>Admin</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight" style={{ color: 'var(--text)' }}>Admin-konton</h1>
