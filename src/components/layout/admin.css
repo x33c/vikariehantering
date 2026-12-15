@@ -70,6 +70,21 @@
 .admin-shell[data-page=franvaro] .ad-toolbar>section>button>span:last-child {font-weight:600}
 .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child>div:first-child {padding:0}
 .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child h2 {font-size:16px}
+.ad-selection[data-open=false] {display:none}
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
+  .ad-selection[data-open] {
+    display:grid;
+    flex:none;
+    grid-template-rows:1fr;
+    transition:grid-template-rows 250ms cubic-bezier(.22,.75,.3,1), opacity 160ms ease, visibility 250ms;
+  }
+  .ad-selection[data-open=false] {
+    grid-template-rows:0fr;
+    opacity:0;
+    pointer-events:none;
+    visibility:hidden;
+  }
+}
 .admin-shell :is(.bemanning-kalender-grid,.ad-absences) {gap:12px;align-items:start}
 .admin-shell :is(.bemanning-kalender-grid,.ad-absences)>[data-today] {
  padding:0;min-height:0;border:0;box-shadow:none!important;background:transparent!important;min-width:0

@@ -47,6 +47,15 @@ async function prepare(browser, width, height) {
 }
 async function checkShiftSelection(page, touch) {
   const cards = page.locator('.ad-shift:visible');
+  const panel = page.locator('.ad-selection');
+  const motion = await page.evaluate(() => matchMedia('(min-width:1024px) and (prefers-reduced-motion:no-preference)').matches);
+  await panel.evaluate(el => {
+    el.addEventListener('transitionrun', event => {
+      if (event.target === el && event.propertyName === 'grid-template-rows') {
+        el.dataset.transitions = String(Number(el.dataset.transitions || 0) + 1);
+      }
+    });
+  });
   const toggle = async (index, selected) => {
     const card = cards.nth(index);
     const pick = card.locator('.ad-pick');
@@ -64,13 +73,24 @@ async function checkShiftSelection(page, touch) {
     }
     assert.equal(await pick.getAttribute('aria-pressed'), String(selected), 'Clicking the checkbox must toggle the shift');
     assert.equal(await page.getByRole('dialog').count(), 0, 'Checkbox must not open shift details');
+    await panel.evaluate(async el => {
+      await Promise.all(el.getAnimations().map(animation => animation.finished));
+    });
   };
   await toggle(0, true);
   await toggle(1, true);
   await page.getByText('2 markerade pass', { exact: true }).waitFor();
   await toggle(0, false);
   await toggle(1, false);
-  assert.equal(await page.getByText('Kopiera till fler veckor').count(), 0);
+  assert.equal(Number(await panel.getAttribute('data-transitions')), motion ? 2 : 0, 'Only the first selection and final deselection animate on desktop');
+  if (motion) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await toggle(0, true);
+    await toggle(0, false);
+    assert.equal(await panel.getAttribute('data-transitions'), '2', 'Reduced motion must skip both transitions');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  }
+  await page.getByText('Kopiera till fler veckor').waitFor({ state: 'hidden', timeout: 1000 });
   await cards.first().locator('.ad-shift-open').click();
   await page.getByRole('dialog').waitFor();
   await page.keyboard.press('Escape');

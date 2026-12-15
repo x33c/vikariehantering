@@ -3320,45 +3320,47 @@ export default function Bemanning() {
         </div>
 
         {copyResult && <div className="mb-3"><Alert typ="info">{copyResult}</Alert></div>}
-        {valda.size > 0 && (
-          <section className="mb-3 rounded-xl border p-3" style={{ borderColor: 'var(--blue)', background: 'color-mix(in srgb, var(--blue) 8%, var(--bg-card))' }}>
-            {massFel && <div className="mb-3"><Alert typ="error">{massFel}</Alert></div>}
-            <div className="grid gap-3 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)] lg:items-end">
-              <div className="flex flex-wrap items-center justify-between gap-2 lg:col-span-2">
-                <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{valda.size} markerade pass</p>
-                <Button size="sm" variant="secondary" disabled={massSparar || valdaPass.length === 0} onClick={() => { setCopySource([...valdaPass]); setCopyResult(''); }}>
-                  Kopiera till fler veckor
-                </Button>
-              </div>
-              <div className="space-y-2">
-                <Select value={massVikarieId} onChange={e => { setMassVikarieId(e.target.value); setMassFel(''); }}>
-                  <option value="">Välj vikarie</option>
-                  {vikarier.map(v => <option key={v.id} value={v.id}>{v.namn}{declineText(declined.rows, v.id) ? ` · Tackat nej: ${declineText(declined.rows, v.id)}` : ''}</option>)}
-                </Select>
-                <label className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  <input
-                    type="checkbox"
-                    checked={massSkickaNotis}
-                    onChange={e => setMassSkickaNotis(e.target.checked)}
-                    className="h-4 w-4 rounded border-gray-300"
-                  />
-                  Skicka en samlad push-notis
-                </label>
-              </div>
-              <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
-                <Button size="sm" onClick={() => bemannaMarkerade('förfrågan')} loading={massSparar} disabled={!massVikarieId}>
-                  {pass.some(p => valda.has(p.id) && p.vikarie_id) ? 'Begär vikariebyte / förfrågan' : 'Skicka förfrågan'}
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => bemannaMarkerade('boka')} loading={massSparar} disabled={!massVikarieId}>
-                  Boka direkt
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => { setValda(new Set()); setMassFel(''); }} disabled={massSparar}>
-                  Avmarkera
-                </Button>
+        <section className="ad-selection" data-open={valda.size > 0}>
+          <div className="min-h-0 overflow-hidden">
+            <div className="mb-3 rounded-xl border p-3" style={{ borderColor: 'var(--blue)', background: 'color-mix(in srgb, var(--blue) 8%, var(--bg-card))' }}>
+              {massFel && <div className="mb-3"><Alert typ="error">{massFel}</Alert></div>}
+              <div className="grid gap-3 lg:grid-cols-[minmax(220px,280px)_minmax(0,1fr)] lg:items-end">
+                <div className="flex flex-wrap items-center justify-between gap-2 lg:col-span-2">
+                  <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{valda.size === 1 ? '1 markerat pass' : `${valda.size} markerade pass`}</p>
+                  <Button size="sm" variant="secondary" disabled={massSparar || valdaPass.length === 0} onClick={() => { setCopySource([...valdaPass]); setCopyResult(''); }}>
+                    Kopiera till fler veckor
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  <Select value={massVikarieId} onChange={e => { setMassVikarieId(e.target.value); setMassFel(''); }}>
+                    <option value="">Välj vikarie</option>
+                    {vikarier.map(v => <option key={v.id} value={v.id}>{v.namn}{declineText(declined.rows, v.id) ? ` · Tackat nej: ${declineText(declined.rows, v.id)}` : ''}</option>)}
+                  </Select>
+                  <label className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <input
+                      type="checkbox"
+                      checked={massSkickaNotis}
+                      onChange={e => setMassSkickaNotis(e.target.checked)}
+                      className="h-4 w-4 rounded border-gray-300"
+                    />
+                    Skicka en samlad push-notis
+                  </label>
+                </div>
+                <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
+                  <Button size="sm" onClick={() => bemannaMarkerade('förfrågan')} loading={massSparar} disabled={!massVikarieId}>
+                    {pass.some(p => valda.has(p.id) && p.vikarie_id) ? 'Begär vikariebyte / förfrågan' : 'Skicka förfrågan'}
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => bemannaMarkerade('boka')} loading={massSparar} disabled={!massVikarieId}>
+                    Boka direkt
+                  </Button>
+                  <Button size="sm" variant="secondary" onClick={() => { setValda(new Set()); setMassFel(''); }} disabled={massSparar}>
+                    Avmarkera
+                  </Button>
+                </div>
               </div>
             </div>
-          </section>
-        )}
+          </div>
+        </section>
 
         {snabbFilter === 'arkiv' && filtreradeGrupper.length === 0 ? (
           <TomtTillstånd text="Inga vikariepass matchar filtret." />
