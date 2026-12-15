@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type CSSProperties } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import PushButton from '../PushButton';
@@ -68,6 +68,7 @@ export default function AdminLayout() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menyÖppen]);
   const page = location.pathname.split('/')[2];
+  const activeTab = huvudNavItems.findIndex(item => item.to === `/admin/${page}`);
   const namn = profil?.namn || profil?.epost || 'Admin';
   const compact = desktop && sidopanelKollapsad;
   const themeLabel = mörkt ? 'Byt till ljust läge' : 'Byt till mörkt läge';
@@ -80,8 +81,9 @@ export default function AdminLayout() {
 
   return (
     <div className="admin-shell flex h-[100dvh] w-full overflow-hidden" data-page={page}>
-      {menyÖppen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setMenyÖppen(false)}/>}
+      {!desktop && <div aria-hidden="true" className="ad-menu-backdrop fixed inset-0 z-30 bg-black/40" data-open={menyÖppen} onClick={() => setMenyÖppen(false)}/>}
       <aside id="admin-navigation" aria-label="Adminmeny" data-small={compact}
+        aria-hidden={!desktop && !menyÖppen}
         className={`admin-sidebar fixed inset-y-0 left-0 z-40 flex flex-col lg:static lg:translate-x-0 lg:visible ${menyÖppen ? 'visible translate-x-0' : 'invisible -translate-x-full'}`}>
         <div className="ad-brand">
           <img src={mörkt ? '/sundbyberg-silver.png' : '/sundbyberg-halm.png'} alt=""/>
@@ -116,7 +118,7 @@ export default function AdminLayout() {
           </>}
           <div className="ml-auto flex items-center gap-1">
             <AdminNotiser compact/>
-            <button onClick={toggla} title={themeLabel} aria-label={themeLabel}>
+            <button className="ad-theme-toggle" onClick={toggla} title={themeLabel} aria-label={themeLabel}>
               {mörkt ? <Sun size={20}/> : <Moon size={20}/>}
             </button>
           </div>
@@ -126,7 +128,12 @@ export default function AdminLayout() {
             <Suspense fallback={<LaddaSida />}><Outlet /></Suspense>
           </div>
         </main>
-        {!desktop && <nav className="ad-tabs" aria-label="Snabbmeny">{links(huvudNavItems,true)}</nav>}
+        {!desktop && (
+          <nav className="ad-tabs" aria-label="Snabbmeny"
+            style={{ '--tab-index': Math.max(0, activeTab), '--tab-count': huvudNavItems.length } as CSSProperties}>
+            {links(huvudNavItems,true)}
+          </nav>
+        )}
       </div>
 
       {bekraftaLoggaUt && (

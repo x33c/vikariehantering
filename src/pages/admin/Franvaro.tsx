@@ -1181,7 +1181,7 @@ export default function Franvaro() {
 
   return (
     <div className="flex min-h-full flex-col px-2 pb-24 pt-2 sm:px-4 sm:pb-24 sm:pt-3 lg:px-5">
-      <div className="mb-3 flex items-start justify-between gap-2 sm:gap-3">
+      <div className="ad-absence-heading mb-3 flex items-start justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-semibold leading-tight" style={{ color: 'var(--text)' }}>
             Frånvaro
@@ -1247,7 +1247,7 @@ export default function Franvaro() {
               {kortDatum(kalenderDagar[0])} - {kortDatum(kalenderDagar[4])}
             </p>
           </div>
-          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:justify-end sm:gap-2">
+          <div className="grid shrink-0 grid-cols-[44px_auto_44px] gap-1.5 whitespace-nowrap sm:flex sm:justify-end sm:gap-2">
             <Button aria-label="Föregående vecka" size="sm" variant="secondary" onClick={() => setKalenderDatum(läggTillDagar(veckaStart, -7))}>
               <PeriodIkon typ="föregående" />
               <span className="hidden min-[390px]:inline">Föregående</span>

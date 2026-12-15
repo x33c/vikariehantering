@@ -12,7 +12,8 @@
 .admin-shell button:is([style*="background: var(--blue)"],[style*="background: var(--accent)"]) {color:var(--ad-ink)!important}
 .admin-shell button:not(:disabled):hover { filter:brightness(.96) }
 .dark .admin-shell button:not(:disabled):hover { filter:brightness(1.13) }
-.admin-sidebar { width:222px;border-right:1px solid var(--border); max-width:90vw; background:var(--bg-sidebar); flex:none; transition:transform .18s ease-out }
+.admin-sidebar { width:222px;border-right:1px solid var(--border); max-width:90vw; background:var(--bg-sidebar); flex:none }
+.ad-menu-backdrop[data-open=false] {opacity:0;pointer-events:none}
 .admin-sidebar[data-small=true] {width:72px}
 .ad-header,.ad-brand,.admin-sidebar nav a,.ad-tabs a,.admin-sidebar button[title],.ad-header>button,.ad-header>div>button,.ad-add,.ad-lock,.ad-state,.ad-absence summary {
  display:flex;align-items:center;justify-content:center;gap:10px
@@ -36,10 +37,14 @@
 .ad-header>div>div>button {border:none;background:none!important}
 .ad-today {font-size:15px;color:var(--text)}
 .ad-today:first-letter {text-transform:uppercase}
-.ad-tabs {display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);background:var(--bg-sidebar);border-top:1px solid var(--border);flex:none}
+.ad-tabs {position:relative;display:grid;grid-template-columns:repeat(var(--tab-count),1fr);padding-bottom:env(safe-area-inset-bottom);background:var(--bg-sidebar);border-top:1px solid var(--border);flex:none}
 .ad-tabs a {font-size:12px;gap:4px;flex-direction:column;min-height:64px;position:relative}
 .ad-tabs a[aria-current] {color:var(--accent);font-weight:700}
-.ad-tabs a[aria-current]:before {content:"";position:absolute;top:0;width:38px;height:3px;border-radius:0 0 3px 3px;background:currentColor}
+.ad-tabs::before {
+  content:"";position:absolute;top:0;left:calc((var(--tab-index) + .5) * 100% / var(--tab-count));
+  transform:translateX(-50%);width:38px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)
+}
+.ad-tabs:not(:has(a[aria-current]))::before {opacity:0}
 .admin-content {padding:20px 24px 32px}
 .admin-content h1 {font-size:26px;font-weight:700;line-height:1.25}
 .admin-content .admin-staffing,.admin-shell:is([data-page=franvaro],[data-page=utskick]) .admin-content>div:first-child {padding-inline:0;padding-top:0}
@@ -219,6 +224,35 @@
 @media(min-width:768px) and (max-width:1023px) {
   .ad-tabs a {flex-direction:row;font-size:13px;min-height:54px}
 }
+@media(max-width:1023px) and (prefers-reduced-motion:no-preference) {
+  .admin-shell {--mobile-ease:cubic-bezier(.22,.75,.3,1)}
+  .admin-sidebar {transition:transform 240ms var(--mobile-ease),visibility 240ms}
+  .admin-sidebar[aria-hidden=true] {pointer-events:none}
+  .ad-menu-backdrop {transition:opacity 200ms ease}
+  .ad-tabs::before {transition:left 260ms var(--mobile-ease),opacity 140ms ease}
+  .ad-tabs a,.admin-shell [aria-label="Välj dag"] button {transition:background-color 160ms ease,color 160ms ease}
+  .admin-content>div:first-child:not(.h-64),.admin-shell .app-dialog-overlay {animation:admin-fade 160ms ease-out}
+  .admin-shell .app-dialog {animation:admin-sheet 230ms var(--mobile-ease)}
+  .admin-notification-panel,.ad-weeks>details[open]>div {animation:admin-dropdown 180ms var(--mobile-ease)}
+  .ad-theme-toggle:active svg {transform:scale(.88)}
+  .ad-theme-toggle svg {transition:transform 150ms var(--mobile-ease)}
+
+  /* Dark grows from the toggle; returning to light retracts the same circle. */
+  html.theme-changing:has(.admin-shell)::view-transition {pointer-events:none}
+  html.theme-changing:has(.admin-shell)::view-transition-new(root) {
+    animation:theme-reveal 360ms cubic-bezier(.32,.08,.22,1) both;
+  }
+  html.theme-changing:not(.dark):has(.admin-shell)::view-transition-new(root) {animation:none;z-index:0}
+  html.theme-changing:not(.dark):has(.admin-shell)::view-transition-old(root) {
+    z-index:1;animation:theme-reveal 360ms cubic-bezier(.78,0,.68,.92) reverse both;
+  }
+}
+@keyframes admin-fade {from {opacity:0} to {opacity:1}}
+@keyframes admin-sheet {from {transform:translateY(16px)} to {transform:translateY(0)}}
+@keyframes admin-dropdown {from {opacity:0;transform:translateY(-6px)} to {opacity:1;transform:translateY(0)}}
+@media(max-width:1023px) and (prefers-reduced-motion:reduce) {
+  .admin-shell *,.admin-shell *::before,.admin-shell *::after {animation:none!important;transition:none!important}
+}
 @media(max-width:1023px) {
   .ad-header {min-height:calc(56px + env(safe-area-inset-top));padding-inline:8px}
   .admin-shell .admin-content {padding:18px max(14px,env(safe-area-inset-left)) 24px max(14px,env(safe-area-inset-right))}
@@ -255,6 +289,12 @@
   .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child {display:flex;align-items:center;justify-content:space-between}
   .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child>div:last-child>button:not(:nth-child(2)) span {display:none}
   .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child>div:last-child>button {padding-inline:7px;min-width:40px}
+}
+@media(max-width:389px) {
+  .ad-absence-heading {display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:0}
+  .ad-absence-heading>div {display:contents}
+  .ad-absence-heading p {grid-area:2/1/3/-1}
+  .ad-absence-heading button {grid-area:1/2}
 }
 @media(max-width:365px) {
   .ad-state {font-size:12px;padding:3px 5px}

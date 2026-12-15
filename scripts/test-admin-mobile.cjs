@@ -102,6 +102,39 @@ async function checkShiftSelection(page, touch) {
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
 }
+async function checkMobileNavigation(page) {
+  const drawer = page.locator('#admin-navigation');
+  const open = page.getByRole('button', { name: 'Öppna meny' });
+  const tabs = page.getByRole('navigation', { name: 'Snabbmeny' });
+  const settle = locator => locator.evaluate(async el => {
+    await Promise.all(el.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition).map(a => a.finished));
+  });
+  await open.tap();
+  await settle(drawer);
+  assert.equal((await drawer.boundingBox()).x, 0);
+  await drawer.getByRole('button', { name: 'Stäng meny' }).tap();
+  await settle(drawer);
+  assert.equal(await drawer.isVisible(), false);
+  await page.getByRole('button', { name: 'Adminnotiser' }).tap();
+  await page.locator('.admin-notification-panel').waitFor();
+  await page.getByRole('button', { name: page.viewportSize().width < 640 ? 'Stäng notispanel' : 'Adminnotiser' }).tap();
+  await page.locator('.admin-notification-panel').waitFor({ state: 'hidden', timeout: 1500 });
+  for (const label of ['Frånvaro', 'Utskick', 'Bemanning']) {
+    await tabs.getByRole('link', { name: label }).tap();
+    await settle(tabs);
+    const delta = await tabs.evaluate(nav => {
+      const active = nav.querySelector('[aria-current]').getBoundingClientRect();
+      return parseFloat(getComputedStyle(nav, '::before').left) - active.left - active.width / 2;
+    });
+    assert(Math.abs(delta) < 1, 'Mobile tab marker is misaligned');
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open.tap();
+  assert.equal(await drawer.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+  await page.keyboard.press('Escape');
+  await drawer.waitFor({ state: 'hidden' });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+}
 async function checkWeekMotion(page, route) {
   const next = page.getByRole('button', { name: 'Nästa vecka', exact: true });
   const previous = page.getByRole('button', { name: 'Föregående vecka', exact: true });
@@ -322,6 +355,7 @@ async function checkDialog(page, name) {
         }
         await page.screenshot({ path: `${output}/${route.replaceAll('/', '-')}-${width}.png` });
       }
+      if (width < 1024) await checkMobileNavigation(page);
       for (const route of ['/demo/vikarie', '/admin/beta/start', '/admin/beta/franvaro', '/admin/beta/bemanning', '/admin/beta/utskick']) {
         await page.goto(`http://127.0.0.1:5178${route}`);
         await page.waitForURL('**/admin/vikariepass');
