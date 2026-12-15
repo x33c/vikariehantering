@@ -1,4 +1,5 @@
-import { Check, Lock, LockOpen, Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { Check, ChevronDown, Lock, LockOpen, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { visaKommentar } from '../../lib/display';
 import { useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { passApi, historikApi, vikariApi, notisApi, personalApi, frånvaroApi, passmeddelandeApi, passTidsändringApi, passbilagaApi } from '../../lib/api';
@@ -435,6 +436,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
   const [skickarMeddelande, setSkickarMeddelande] = useState(false);
   const [visaHistorik, setVisaHistorik] = useState(false);
   const [visaAllaVikarier, setVisaAllaVikarier] = useState(false);
+  const [visaAlternativ, setVisaAlternativ] = useState(false);
   const [vikarieSök, setVikarieSök] = useState('');
   const [exkluderadeVikarieIds, setExkluderadeVikarieIds] = useState<Set<string>>(new Set());
   const [exkluderingSök, setExkluderingSök] = useState('');
@@ -1353,7 +1355,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
     ? vikarier.filter(v => `${v.namn} ${v.epost ?? ''}`.toLowerCase().includes(exkluderingSökText))
     : vikarier;
   const visadFrånvaro = pass.frånvaro ?? matchandeFrånvaro;
-  const harFrånvaro = !!pass.frånvaro_id || !!visadFrånvaro;
+  const kommentar = visaKommentar(pass.anteckning);
   const frånvaroText = visadFrånvaro
     ? (visadFrånvaro.hel_dag ? 'Heldag' : `${visadFrånvaro.tid_från?.slice(0, 5) ?? ''}-${visadFrånvaro.tid_till?.slice(0, 5) ?? ''}`)
     : pass.frånvaro_id ? 'Kopplad' : 'Saknar frånvaro';
@@ -1371,23 +1373,25 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
   const harAvbokningsförfrågan = harAktivBokning && meddelanden.some(m => m.avsandare_roll === 'vikarie' && ärAvbokningsförfrågan(m.meddelande));
   const valdVikarieHarKrock = !!valdVikarieId && !!bokadeVikarier[valdVikarieId];
   const valdVikarieÄrRedanBokadPåPasset = harAktivBokning && pass.vikarie_id === valdVikarieId;
+  const visaBokningsval = !valdVikarieÄrRedanBokadPåPasset || visaAlternativ;
   const kanBemannaMedValdVikarie = !dagLast && !!valdVikarieId && !valdVikarieHarKrock && !valdVikarieÄrRedanBokadPåPasset && pass.status !== 'avbokat';
   const kanSkickaFörfrågan = !dagLast && !!valdVikarieId && pass.vikarie_id !== valdVikarieId && !valdVikarieHarKrock && !valdVikarieHarFörfrågan && pass.status !== 'avbokat';
   const bemanningsKnappText = harAktivBokning ? 'Byt vikarie' : 'Boka vald vikarie';
 
   return (
     <div className="pass-details flex max-h-[88dvh] flex-col overflow-hidden">
-      <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--border)' }}>
-        <div>
+      <div className="flex items-center gap-3 border-b px-3 py-3 sm:px-5" style={{ borderColor: 'var(--border)' }}>
+        <div className="min-w-0 flex-1 break-words">
           <h2 className="text-base font-semibold" style={{ color: 'var(--text)' }}>{pass.personal?.namn ?? 'Fristående pass'}</h2>
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
             {pass.datum} · {pass.tid_från.slice(0, 5)}-{pass.tid_till.slice(0, 5)}
           </p>
         </div>
-        <button onClick={onStäng} className="rounded-full px-2 py-1 text-lg leading-none" style={{ color: 'var(--text-muted)' }}>×</button>
+        <StatusBadge status={pass.status} />
+        <button type="button" onClick={onStäng} aria-label="Stäng pass" title="Stäng pass" className="grid h-9 w-9 shrink-0 place-items-center" style={{ color: 'var(--text-muted)' }}><X size={18}/></button>
       </div>
 
-      <div className="pass-details-content min-h-0 flex-1 space-y-5 overflow-y-auto p-3 sm:p-5">
+      <div className="pass-details-content min-h-0 flex-1 overflow-y-auto px-3 sm:px-5">
         {fel && <Alert typ="error">{fel}</Alert>}
         {declined.error && <Alert typ="warning">{declined.error}</Alert>}
         {återbudRegistrerat && !pass.vikarie_id && (
@@ -1447,60 +1451,19 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
           </div>
         )}
 
-        <section className="rounded-xl border p-4" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1 break-words">
-              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Översikt</p>
-              <p className="mt-1 text-sm font-semibold" style={{ color: 'var(--text)' }}>
-                {pass.grupp ? `Grupp: ${pass.grupp}` : 'Ingen grupp angiven'}
-              </p>
-              {pass.anteckning && (
-                <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>{pass.anteckning}</p>
-              )}
-            </div>
-            <StatusBadge status={pass.status} />
-          </div>
+        {kommentar && <p className="whitespace-pre-line break-words py-3 text-sm">{kommentar}</p>}
+        <details className="pass-fold">
+          <summary>
+            <span>{pass.personal_id ? 'Ändra personal' : 'Koppla personal'}</span>
+            <span>{ersattPersonalÄndrad ? personal.find(p => p.id === valdPersonalId)?.namn ?? 'Fristående pass'
+              : visadFrånvaro ? 'Frånvaro: ' + frånvaroText : pass.frånvaro_id ? 'Kopplad frånvaro' : 'Ingen kopplad frånvaro'}</span>
+            <ChevronDown size={16}/>
+          </summary>
 
-          <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3">
-            <div className="rounded-lg px-3 py-2" style={{ background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
-              Synlighet<br />
-              <span className="font-semibold" style={{ color: pass.publicerad ? 'var(--blue)' : 'var(--text)' }}>
-                {pass.publicerad ? 'Publicerad som ledig' : 'Inte publicerad'}
-              </span>
-            </div>
-            <div className="rounded-lg px-3 py-2" style={{ background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
-              Vikarie<br />
-              <span className="font-semibold" style={{ color: tillsattVikarie ? '#22c55e' : 'var(--text)' }}>
-                {tillsattVikarie?.namn ?? riktadVikarie?.namn ?? 'Ingen vald'}
-              </span>
-            </div>
-            <div className="rounded-lg px-3 py-2" style={{ background: 'var(--bg-card)', color: 'var(--text-muted)' }}>
-              Frånvaro<br />
-              <span className="font-semibold" style={{ color: harFrånvaro ? '#22c55e' : '#f97316' }}>
-                {frånvaroText}
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <section className="rounded-xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
-          <div className="mb-3 flex items-start justify-between gap-2 sm:gap-3">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Ersätter</p>
-              <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>
-                {pass.personal?.namn ?? 'Fristående pass'}
-              </p>
-            </div>
-            {pass.personal_id ? (
-              <span className="rounded-full px-2.5 py-1 text-xs font-semibold" style={{ color: '#22c55e', background: 'rgba(34, 197, 94, 0.12)' }}>Kopplat</span>
-            ) : (
-              <span className="rounded-full px-2.5 py-1 text-xs font-semibold" style={{ color: '#f97316', background: 'rgba(249, 115, 22, 0.12)' }}>Fristående</span>
-            )}
-          </div>
-
-          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
             <input
               type="search"
+              aria-label="Sök personal"
               value={personalSök}
               onChange={e => setPersonalSök(e.target.value)}
               placeholder="Sök personal..."
@@ -1508,6 +1471,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               style={{ background: 'var(--input-bg)', color: 'var(--text)', borderColor: 'var(--border)' }}
             />
             <select
+              aria-label="Ersätter"
               value={valdPersonalId}
               onChange={e => setValdPersonalId(e.target.value)}
               className="rounded-md border px-3 py-2 text-sm"
@@ -1524,36 +1488,34 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               Spara
             </Button>
           </div>
-        </section>
+        </details>
 
-                <section>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Grupp</p>
-          <div className="grid gap-2">
-            <input
-              value={grupp}
-              onChange={e => setGrupp(e.target.value)}
-              placeholder="Exempel: Åk.5, FSK eller PREST"
-              className="rounded-md border px-3 py-2 text-sm"
-              style={{ background: 'var(--input-bg)', color: 'var(--text)', borderColor: 'var(--border)' }}
-            />
-          </div>
-        </section>
-
-<section>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Tid</p>
+        <div className="grid items-end gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <Input label="Grupp" value={grupp} onChange={e => setGrupp(e.target.value)} placeholder="Exempel: Åk.5, FSK eller PREST" />
           <div className="admin-time-grid grid gap-2">
             <Input label="Från kl" type="time" value={tidFrån} onChange={e => setTidFrån(e.target.value)} />
             <Input label="Till kl" type="time" value={tidTill} onChange={e => setTidTill(e.target.value)} />
           </div>
+        </div>
 
-
-        </section>
-        <section className="rounded-xl border p-3" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
-          <div className="mb-3">
-            <p className="text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Bemanning</p>
-            <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>
-              {valdVikarie ? valdVikarie.namn : 'Välj vikarie'}
-            </p>
+        <section className="border-y py-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{harAktivBokning ? 'Bokad vikarie' : 'Vikarie'}</p>
+              <p className="break-words text-base font-semibold">
+                {harAktivBokning ? tillsattVikarie?.namn ?? 'Bokad' : valdVikarie?.namn ?? 'Välj vikarie'}
+              </p>
+              {harAktivBokning && valdVikarie && !valdVikarieÄrRedanBokadPåPasset && (
+                <p className="text-sm">Vald ersättare: {valdVikarie.namn}</p>
+              )}
+            </div>
+            {harAktivBokning && (
+              <button type="button" className="flex shrink-0 items-center gap-1 py-2 text-sm font-semibold" style={{ color: 'var(--blue)' }}
+                aria-expanded={visaAlternativ} onClick={() => setVisaAlternativ(v => !v)}>
+                {visaAlternativ ? 'Dölj alternativ' : 'Välj annan'}
+                <ChevronDown size={16} className={visaAlternativ ? 'rotate-180' : ''}/>
+              </button>
+            )}
           </div>
 
           {harAktivFörfrågan && (
@@ -1566,6 +1528,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
   </p>
 )}
 
+          <div className="mt-3" hidden={harAktivBokning && !visaAlternativ}>
           {rekommenderadeSynliga.length > 0 && (
             <div className="mb-3">
               <p className="mb-2 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>Rekommenderade vikarier</p>
@@ -1653,8 +1616,9 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             )}
           </div>
 
+          </div>
           {valdVikarieId && bokadeVikarier[valdVikarieId] && (
-            <p className="mt-2 rounded-md border px-3 py-2 text-xs" style={{ borderColor: '#ef4444', color: '#fca5a5', background: 'rgba(239, 68, 68, 0.10)' }}>
+            <p className="mt-2 rounded-md border px-3 py-2 text-xs" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', background: 'rgba(239, 68, 68, 0.10)' }}>
               Den valda vikarien är redan bokad {bokadeVikarier[valdVikarieId].tid_från.slice(0, 5)}-{bokadeVikarier[valdVikarieId].tid_till.slice(0, 5)}.
             </p>
           )}
@@ -1687,8 +1651,14 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             <Button type="submit" size="sm" variant="secondary" disabled={dagLast || sparar}>Spara namn</Button>
           </div>
         </form>}
-        {tillfrågadeIds.size > 0 && <fieldset className="space-y-2" disabled={dagLast || sparar || laddar}>
-          <legend className="text-sm font-semibold">Markera återbud i utskicket · utan notis</legend>
+        {tillfrågadeIds.size > 0 && <details className="pass-fold">
+          <summary>
+            <span>Återbud i utskicket</span>
+            <span>{[...tillfrågadeIds].filter(id => markeringar(historik, id).length > 0).length || 'Utan notis'}</span>
+            <ChevronDown size={16}/>
+          </summary>
+          <fieldset className="space-y-2" disabled={dagLast || sparar || laddar}>
+          <legend className="sr-only">Markera återbud i utskicket utan notis</legend>
           <p className="text-xs">Vikarien visas i frånvarolistan och stryks på vikarieraden.</p>
           <p className="text-xs" style={{color:'var(--text-muted)'}}>Bokningar och förfrågningar ändras inte. En obesvarad förfrågan går fortfarande att besvara.</p>
           {[...tillfrågadeIds].map(id => {
@@ -1702,9 +1672,14 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               {namn} · {status}
             </label>;
           })}
-        </fieldset>}
-        <section>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Synlighet</p>
+        </fieldset>
+        </details>}
+        <details className="pass-fold">
+          <summary>
+            <span>Synlighet</span>
+            <span>{pass.publicerad ? 'Publicerad som ledig' : 'Inte publicerad'}{exkluderadeVikarier.length ? ' · Dolt för ' + exkluderadeVikarier.length : ''}</span>
+            <ChevronDown size={16}/>
+          </summary>
           <div className="grid gap-2 sm:grid-cols-2">
             <Button size="sm" variant="secondary" onClick={publiceraLedigt} loading={sparar} disabled={dagLast}>
               Gör ledigt
@@ -1783,11 +1758,14 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               </div>
             )}
           </div>
-        </section>
+        </details>
 
-
-        <section>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Bilagor</p>
+        <details className="pass-fold" onDragEnter={e => { e.currentTarget.open = true; }}>
+          <summary>
+            <span>Bilagor</span>
+            <span>{bilagor.length || 'Lägg till fil'}</span>
+            <ChevronDown size={16}/>
+          </summary>
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -1875,10 +1853,14 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               </div>
             )}
           </div>
-        </section>
+        </details>
 
-        <section>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Meddelanden</p>
+        <details className="pass-fold" open={harAvbokningsförfrågan}>
+          <summary>
+            <span>Meddelanden</span>
+            <span>{harAvbokningsförfrågan ? 'Avbokning begärd' : meddelanden.length || (pass.vikarie_id ? 'Skriv meddelande' : 'Inga meddelanden')}</span>
+            <ChevronDown size={16}/>
+          </summary>
           <div className="rounded-lg border p-3" style={{ borderColor: 'var(--border)', background: 'var(--bg)' }}>
             <div className="mb-3 max-h-48 space-y-2 overflow-y-auto">
               {meddelanden.length === 0 ? (
@@ -1916,17 +1898,18 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               Skicka meddelande
             </Button>
           </div>
-        </section>
+        </details>
 
         <section>
           <button
             type="button"
             onClick={() => setVisaHistorik(!visaHistorik)}
-            className="flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide"
-            style={{ borderColor: 'var(--border)', color: 'var(--text-muted)', background: 'var(--bg)' }}
+            aria-expanded={visaHistorik}
+            className="pass-history"
           >
-            <span>Historik ({historik.length})</span>
-            <span>{visaHistorik ? 'Dölj' : 'Visa'}</span>
+            <span>Historik</span>
+            <span>{historik.length}</span>
+            <ChevronDown size={16}/>
           </button>
           {visaHistorik && (
             <div className="mt-2 rounded-lg border p-3" style={{ borderColor: 'var(--border)' }}>
@@ -1945,8 +1928,8 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
       </div>
 
       <div className="border-t p-3" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
-        {(harAktivBokning || pass.frånvaro_id) && (
-          <div className="mb-3 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: 'var(--border)', background: 'var(--bg)', color: 'var(--text-muted)' }}>
+        {((harAktivBokning && valdVikarie && !valdVikarieÄrRedanBokadPåPasset) || pass.frånvaro_id) && (
+          <div className="mb-2 text-xs" style={{ color: 'var(--text-muted)' }}>
             {harAktivBokning && valdVikarie && !valdVikarieÄrRedanBokadPåPasset && (
               <p>
                 Byter från <strong style={{ color: 'var(--text)' }}>{tillsattVikarie?.namn ?? 'nuvarande vikarie'}</strong> till <strong style={{ color: 'var(--text)' }}>{valdVikarie.namn}</strong>.
@@ -1957,7 +1940,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             )}
           </div>
         )}
-        <label className="mb-3 flex items-center gap-2 text-sm" style={{ color: 'var(--text-muted)' }}>
+        {visaBokningsval && <label className="mb-3 flex items-center gap-2 text-sm" style={{ color: 'var(--text-muted)' }}>
           <input
             type="checkbox"
             checked={skickaNotis}
@@ -1965,8 +1948,8 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             className="h-4 w-4 rounded border-gray-300"
           />
           Skicka push-notis vid förfrågan
-        </label>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+        </label>}
+        <div className="pass-actions grid grid-cols-2 gap-2 sm:grid-cols-3">
           {['bokat','bekräftat','obokat','notifierat'].includes(pass.status) && <Button variant="secondary" disabled={dagLast || sparar || harPassÄndringar} onClick={() => setSwapOpen(true)}>Byt eller flytta vikarie</Button>}
           {swapOpen && <SwapShiftsModal source={pass} substitutes={vikarier} isLocked={isLocked} onClose={() => setSwapOpen(false)} onSaved={() => { setSwapOpen(false); onSwapSaved(); }} />}
           {pass.vikarie_id && pass.status !== 'avbokat' && (
@@ -1974,20 +1957,22 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
               Återbud – sök ersättare
             </Button>
           )}
-          <Button onClick={bokaDirekt} loading={sparar} disabled={!kanBemannaMedValdVikarie}>
-            {bemanningsKnappText}
-          </Button>
-          <Button variant="secondary" onClick={skickaFörfrågan} loading={sparar} disabled={!kanSkickaFörfrågan}>
-  {valdVikarieHarFörfrågan ? 'Förfrågan skickad' : pass.vikarie_id ? 'Begär vikariebyte' : 'Skicka förfrågan'}
-</Button>
+          {visaBokningsval && <>
+            <Button onClick={bokaDirekt} loading={sparar} disabled={!kanBemannaMedValdVikarie}>
+              {bemanningsKnappText}
+            </Button>
+            <Button variant="secondary" onClick={skickaFörfrågan} loading={sparar} disabled={!kanSkickaFörfrågan}>
+              {valdVikarieHarFörfrågan ? 'Förfrågan skickad' : pass.vikarie_id ? 'Begär vikariebyte' : 'Skicka förfrågan'}
+            </Button>
+          </>}
 {valdVikarieHarFörfrågan && (
   <Button variant="secondary" onClick={taTillbakaFörfrågan} loading={sparar}>
     Ta tillbaka förfrågan
   </Button>
 )}
-          <Button variant="secondary" onClick={sparaPassÄndringar} loading={sparar} disabled={!harPassÄndringar || pass.status === 'avbokat'}>
+          {harPassÄndringar && <Button variant="secondary" onClick={sparaPassÄndringar} loading={sparar} disabled={pass.status === 'avbokat'}>
             Spara ändringar
-          </Button>
+          </Button>}
           {pass.status === 'avbokat' ? (
             <>
             <Button onClick={återöppnaPass} loading={sparar} disabled={dagLast}>
@@ -1998,7 +1983,7 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
             </Button>
             </>
           ) : (
-            <Button variant="danger" onClick={avbokaPass} loading={sparar}>
+            <Button variant="secondary" style={{ color: 'var(--danger)' }} onClick={avbokaPass} loading={sparar}>
               Arkivera pass
             </Button>
           )}

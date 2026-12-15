@@ -70,6 +70,26 @@
 .admin-shell[data-page=franvaro] .ad-toolbar>section>button>span:last-child {font-weight:600}
 .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child>div:first-child {padding:0}
 .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child h2 {font-size:16px}
+.pass-details-content>form,.pass-fold[open] {padding-block-end:12px}
+.pass-details-content>form,.pass-details-content>section:not(:last-child) {margin-block:10px}
+.pass-fold {border-bottom:1px solid var(--border)}
+.pass-fold>summary,.pass-history {
+  display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding-block:8px;
+  cursor:pointer;list-style:none;text-align:left;font-size:14px;font-weight:600;color:var(--text)
+}
+.pass-fold>summary::-webkit-details-marker {display:none}
+.pass-fold>summary>span:nth-child(2),.pass-history>span:nth-child(2) {
+  margin-left:auto;text-align:right;font-size:12px;font-weight:500;color:var(--text-muted)
+}
+.pass-fold>summary svg,.pass-history svg {color:var(--text-muted);flex:none}
+.pass-fold[open]>summary svg,.pass-history[aria-expanded=true] svg {transform:rotate(180deg)}
+.pass-fold>summary:hover,.pass-history:hover {color:var(--accent)}
+.pass-fold input,.pass-fold select {min-width:0}
+.pass-actions>button {font-size:13px;line-height:1.35;padding:8px;min-height:40px}
+.dark .pass-details input[type=time] {color-scheme:dark}
+@media (max-width:639px) {
+  .pass-actions>button:last-child:nth-child(odd) {grid-column:1/-1}
+}
 .ad-selection[data-open=false] {display:none}
 @media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
   .ad-selection[data-open] {

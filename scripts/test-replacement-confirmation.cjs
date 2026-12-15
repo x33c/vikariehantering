@@ -19,6 +19,7 @@ const token = [Buffer.from('{"alg":"HS256"}').toString('base64url'), Buffer.from
       const requestEvents = [];
       let failTimeSave = true;
       const shift = { id: 'pass', datum: new Date().toLocaleDateString('sv-SE'), tid_från: '08:00:00', tid_till: '16:00:00', vikarie_id: 'old', status: 'bokat', publicerad: false, personal_id: 'person', personal: { id: 'person', namn: 'Lärare' }, förfrågningar: [] };
+      shift.anteckning = width === 390 ? 'Sammanhållet pass från 2 lektioner: 08:00-10:00 Fritids' : 'Möt gruppen vid entrén';
       await context.route('**/*', async route => {
         const request = route.request();
         const url = new URL(request.url());
@@ -63,7 +64,17 @@ const token = [Buffer.from('{"alg":"HS256"}').toString('base64url'), Buffer.from
       await page.goto('http://127.0.0.1:5178/admin/vikariepass?pass=pass');
       const dialog = page.getByRole('dialog').last();
       const button = dialog.getByRole('button', { name: 'Begär vikariebyte', exact: true });
-      await button.waitFor();
+      await dialog.getByRole('button', { name: 'Välj annan', exact: true }).waitFor();
+      assert.equal(await button.count(), 0, 'Hide replacement actions while collapsed');
+      assert.equal(await dialog.getByText(shift.anteckning, { exact: true }).isVisible(), width !== 390);
+      assert.equal(await dialog.getByText('Rekommenderade vikarier').isVisible(), false);
+      for (const label of ['Ändra personal', 'Synlighet', 'Bilagor', 'Meddelanden']) {
+        const row = dialog.locator('details.pass-fold').filter({ has: page.getByText(label, { exact: true }) });
+        await row.locator('summary').click();
+        assert(await row.evaluate(el => el.open));
+        await row.locator('summary').click();
+      }
+      await dialog.getByRole('button', { name: 'Välj annan', exact: true }).click();
       assert(await button.isDisabled(), 'Must not request replacement by current substitute');
       const candidate = dialog.getByRole('button', { name: /Benyamin/ }).first();
       await candidate.getByText('Tackat nej denna dag', { exact: true }).waitFor();
