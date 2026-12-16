@@ -6,6 +6,7 @@ import AdminNotiser from '../AdminNotiser';
 import { LaddaSida, Modal } from '../ui';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useDarkMode } from '../../hooks/useDarkMode';
+import { useTabMotion } from '../../hooks/useTabMotion';
 
 import {
   CalendarDays, CalendarOff, UsersRound, Send, FileSpreadsheet, History, Download,
@@ -69,6 +70,7 @@ export default function AdminLayout() {
   }, [menyÖppen]);
   const page = location.pathname.split('/')[2];
   const activeTab = huvudNavItems.findIndex(item => item.to === `/admin/${page}`);
+  const content = useTabMotion(activeTab);
   const namn = profil?.namn || profil?.epost || 'Admin';
   const compact = desktop && sidopanelKollapsad;
   const themeLabel = mörkt ? 'Byt till ljust läge' : 'Byt till mörkt läge';
@@ -124,7 +126,7 @@ export default function AdminLayout() {
           </div>
         </header>
         <main className={`admin-main min-h-0 min-w-0 flex-1 ${menyÖppen ? 'overflow-hidden' : 'overflow-y-auto'}`}>
-          <div className="admin-content w-full min-w-0 max-w-none">
+          <div ref={content} className="admin-content w-full min-w-0 max-w-none">
             <Suspense fallback={<LaddaSida />}><Outlet /></Suspense>
           </div>
         </main>

@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
+import { isMobileAdmin, reduceMotion } from '../lib/motion';
 
 // A rapid second toggle can start before the previous transition finishes.
 let activeTransition: Pick<ViewTransition, 'skipTransition'> | undefined;
@@ -15,15 +16,31 @@ export function useDarkMode() {
     }
 
     activeTransition?.skipTransition();
-    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reduceMotion(event.currentTarget)) {
       applyTheme();
       return;
     }
 
+    const shell = event.currentTarget.closest<HTMLElement>('.admin-shell');
+    if (!document.startViewTransition) {
+      if (!shell?.animate || !isMobileAdmin(shell)) {
+        applyTheme();
+        return;
+      }
+
+      // Older WebKit: fade the new page over the previous background, without a DOM copy.
+      const backgroundColor = getComputedStyle(shell).backgroundColor;
+      flushSync(applyTheme);
+      const timing = { duration: 230, easing: 'ease-out' };
+      document.body.animate([{ backgroundColor }, { backgroundColor: getComputedStyle(shell).backgroundColor }], timing);
+      shell.animate([{ opacity: 0.35 }, { opacity: 1 }], timing);
+      return;
+    }
+
     // Avoid capturing a half-faded admin page when toggling right after navigation.
-    const page = event.currentTarget.closest('.admin-shell')?.querySelector('.admin-content > div');
+    const page = shell?.querySelector('.admin-content > div');
     page?.getAnimations().forEach(animation => {
-      if (animation instanceof CSSAnimation && animation.animationName === 'admin-fade') animation.finish();
+      if (animation instanceof CSSAnimation && animation.animationName === 'register-enter') animation.finish();
     });
     const rect = event.currentTarget.getBoundingClientRect();
     const x = rect.left + rect.width / 2;

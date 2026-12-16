@@ -119,18 +119,32 @@ async function checkMobileNavigation(page) {
   await page.locator('.admin-notification-panel').waitFor();
   await page.getByRole('button', { name: page.viewportSize().width < 640 ? 'Stäng notispanel' : 'Adminnotiser' }).tap();
   await page.locator('.admin-notification-panel').waitFor({ state: 'hidden', timeout: 1500 });
-  for (const label of ['Frånvaro', 'Utskick', 'Bemanning']) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [label, offset] of [['Frånvaro', 0], ['Utskick', 12], ['Personer', 12], ['Bemanning', -12]]) {
+    let release;
+    if (label === 'Bemanning') page.context().delayWeek = new Promise(resolve => { release = resolve; });
     await tabs.getByRole('link', { name: label }).tap();
+    if (release) {
+      await page.waitForFunction(() => document.querySelector('.admin-content img.animate-spin')
+        ?.getAnimations().some(a => a.animationName === 'spin' && a.playState === 'running' && a.currentTime > 50));
+      release();
+    }
+    const panel = page.locator('.admin-content > div:first-child:not(.h-64)');
+    await panel.waitFor();
+    assert.equal(await panel.evaluate(el => getComputedStyle(el).animationName), 'register-enter');
+    assert.equal(await panel.evaluate(el => getComputedStyle(el).getPropertyValue('--tab-offset')), offset + 'px');
     await settle(tabs);
+    assert((await tabs.getByRole('link', { name: label }).boundingBox()).height >= 54);
     const delta = await tabs.evaluate(nav => {
       const active = nav.querySelector('[aria-current]').getBoundingClientRect();
-      return parseFloat(getComputedStyle(nav, '::before').left) - active.left - active.width / 2;
+      const marker = getComputedStyle(nav, '::before');
+      const left = nav.getBoundingClientRect().left + parseFloat(marker.left) + new DOMMatrix(marker.transform).m41;
+      return left + parseFloat(marker.width) / 2 - active.left - active.width / 2;
     });
     assert(Math.abs(delta) < 1, 'Mobile tab marker is misaligned');
   }
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await open.tap();
-  assert.equal(await drawer.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+  assert.notEqual(await drawer.evaluate(el => getComputedStyle(el).transitionDuration), '0s');
   await page.keyboard.press('Escape');
   await drawer.waitFor({ state: 'hidden' });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -194,12 +208,13 @@ async function checkRegisterTabs(page) {
   await checkActive('Admin-konton');
   await page.goBack();
   await checkActive('Personal');
-  assert.equal(await panel.evaluate(el => getComputedStyle(el).getPropertyValue('--register-offset')), '-12px');
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).getPropertyValue('--tab-offset')), '-12px');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await links.first().press('Enter');
   await checkActive('Vikarier');
-  assert.equal(await panel.evaluate(el => getComputedStyle(el).animationName), 'none');
-  assert.equal(await nav.evaluate(el => getComputedStyle(el, '::before').transitionDuration), '0s');
+  const mobile = page.viewportSize().width < 1024;
+  assert.equal(await panel.evaluate(el => getComputedStyle(el).animationName), mobile ? 'register-enter' : 'none');
+  assert.equal(await nav.evaluate(el => getComputedStyle(el, '::before').transitionDuration.split(',')[0]), mobile ? '0.3s' : '0s');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 async function checkDialog(page, name) {

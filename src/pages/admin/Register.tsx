@@ -1,5 +1,6 @@
-import { Suspense, useLayoutEffect, useRef, type CSSProperties } from 'react';
+import { Suspense, type CSSProperties } from 'react';
 import { NavLink, Outlet, matchPath, useLocation } from 'react-router-dom';
+import { useTabMotion } from '../../hooks/useTabMotion';
 
 const tabs = [
   { to: '/admin/register/vikarier', label: 'Vikarier', beskrivning: 'Inloggning och kontakt' },
@@ -14,14 +15,7 @@ export function RegisterLoading() {
 export default function Register() {
   const { pathname } = useLocation();
   const active = Math.max(0, tabs.findIndex(tab => matchPath(tab.to, pathname)));
-  const previous = useRef(active);
-  const content = useRef<HTMLDivElement>(null);
-
-  useLayoutEffect(() => {
-    const direction = Math.sign(active - previous.current);
-    content.current?.style.setProperty('--register-offset', `${direction * 12}px`);
-    previous.current = active;
-  }, [active]);
+  const content = useTabMotion(active);
 
   return (
     <div className="pb-6 pt-2">
@@ -36,7 +30,7 @@ export default function Register() {
 
         <div className="rounded-2xl border p-1.5" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
           <nav aria-label="Personregister" className="register-tabs grid grid-cols-3"
-            style={{ '--register-index': active } as CSSProperties}>
+            style={{ '--tab-index': active } as CSSProperties}>
             {tabs.map((tab) => (
               <NavLink
                 key={tab.to}

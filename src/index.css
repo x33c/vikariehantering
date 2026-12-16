@@ -40,10 +40,9 @@ html.theme-changing::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.theme-changing::view-transition-new(root) {
-    animation: theme-reveal 420ms cubic-bezier(.25,.65,.25,1) both;
-  }
+/* useDarkMode checks the motion preference before setting theme-changing. */
+html.theme-changing::view-transition-new(root) {
+  animation: theme-reveal 420ms cubic-bezier(.25,.65,.25,1) both;
 }
 
 @keyframes theme-reveal {

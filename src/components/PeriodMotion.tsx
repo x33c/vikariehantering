@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { reduceMotion } from '../lib/motion';
 
 // Compare the ISO dates actually displayed, not intermediate clicks during a fetch.
 export function usePeriodMotion(date: string, ready = true) {
@@ -9,7 +10,7 @@ export function usePeriodMotion(date: string, ready = true) {
     const offset = date > previous.current ? 12 : -12;
     previous.current = date;
     const el = ref.current;
-    if (!el?.getClientRects().length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!el?.getClientRects().length || reduceMotion(el)) return;
     const animation = el.animate([
       { opacity: 0, transform: `translateX(${offset}px)` },
       { opacity: 1, transform: 'translateX(0)' },

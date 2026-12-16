@@ -38,12 +38,8 @@
 .ad-today {font-size:15px;color:var(--text)}
 .ad-today:first-letter {text-transform:uppercase}
 .ad-tabs {position:relative;display:grid;grid-template-columns:repeat(var(--tab-count),1fr);padding-bottom:env(safe-area-inset-bottom);background:var(--bg-sidebar);border-top:1px solid var(--border);flex:none}
-.ad-tabs a {font-size:12px;gap:4px;flex-direction:column;min-height:64px;position:relative}
+.admin-shell .ad-tabs a {font-size:12px;gap:4px;flex-direction:column;min-height:60px;position:relative}
 .ad-tabs a[aria-current] {color:var(--accent);font-weight:700}
-.ad-tabs::before {
-  content:"";position:absolute;top:0;left:calc((var(--tab-index) + .5) * 100% / var(--tab-count));
-  transform:translateX(-50%);width:38px;height:3px;border-radius:0 0 3px 3px;background:var(--accent)
-}
 .ad-tabs:not(:has(a[aria-current]))::before {opacity:0}
 .admin-content {padding:20px 24px 32px}
 .admin-content h1 {font-size:26px;font-weight:700;line-height:1.25}
@@ -90,7 +86,7 @@
 .pass-fold>summary:hover,.pass-history:hover {color:var(--accent)}
 .pass-fold input,.pass-fold select {min-width:0}
 .pass-expand[data-open=false] {display:none}
-@media (prefers-reduced-motion:no-preference) {
+@media (max-width:1023px), (prefers-reduced-motion:no-preference) {
   .pass-fold {transition:padding-block-end var(--pass-motion)}
   .pass-fold>summary svg,.pass-history svg,.pass-details button[aria-expanded] svg {
     transition:transform var(--pass-motion)
@@ -186,27 +182,31 @@
 .admin-shell:is([data-page=register],[data-page=vikariepass],[data-page=franvaro],[data-page=utskick]) .admin-main {
   scrollbar-gutter:stable;
 }
-.register-tabs {--register-gap:6px;position:relative;gap:var(--register-gap)}
-.register-tabs::before {
-  content:"";position:absolute;inset:0;grid-column:1/2;border-radius:8px;
+.register-tabs {position:relative;gap:6px}
+.register-tabs::before,.ad-tabs::before {
+  content:"";position:absolute;inset:0;grid-column:1/2;grid-row:1/2;border-radius:8px;
   background:var(--ad-soft);pointer-events:none;
-  transform:translateX(calc(var(--register-index) * (100% + var(--register-gap))));
+  transform:translateX(calc(var(--tab-index) * (100% + 6px)));
 }
+/* Inset the mobile marker instead of shrinking the touch targets with a grid gap. */
+.ad-tabs::before {inset:4px 3px}
 .register-tabs a {color:var(--text-muted)}
 .register-tabs a:hover {color:var(--text)}
 .register-tabs a[aria-current] {color:var(--accent)}
 .register-content {overflow-x:clip}
 .register-loading,.period-loading {flex:none;height:3px;margin:24px auto;width:80px;border-radius:3px;background:var(--border);overflow:hidden}
 .register-loading::before,.period-loading::before {content:"";display:block;width:40%;height:100%;border-radius:inherit;background:var(--accent)}
-@media (prefers-reduced-motion:no-preference) {
-  .register-tabs::before {transition:transform 300ms cubic-bezier(.22,.75,.3,1)}
-  .register-tabs a {transition:color 180ms ease}
-  .register-panel {animation:register-enter 240ms cubic-bezier(.22,.75,.3,1)}
+@media (max-width:1023px), (prefers-reduced-motion:no-preference) {
+  .register-tabs::before,.ad-tabs::before {transition:transform 300ms cubic-bezier(.22,.75,.3,1),opacity 140ms ease}
+  .register-tabs a,.ad-tabs a {transition:color 180ms ease}
+  .register-panel,.admin-shell:has(.ad-tabs) .admin-content>div:first-child:not(.h-64) {
+    animation:register-enter 240ms cubic-bezier(.22,.75,.3,1)
+  }
   .register-loading,.period-loading {animation:register-fade 140ms ease 180ms backwards}
   .register-loading::before,.period-loading::before {animation:register-progress 850ms ease-in-out infinite alternate}
 }
 @keyframes register-enter {
-  from {opacity:0;transform:translateX(var(--register-offset,0px))}
+  from {opacity:0;transform:translateX(var(--tab-offset,0px))}
   to {opacity:1;transform:translateX(0)}
 }
 @keyframes register-fade {from {opacity:0} to {opacity:1}}
@@ -222,37 +222,25 @@
   .admin-shell .ad-toolbar .ad-search + div.snap-x {grid-row:1}
 }
 @media(min-width:768px) and (max-width:1023px) {
-  .ad-tabs a {flex-direction:row;font-size:13px;min-height:54px}
+  .admin-shell .ad-tabs a {flex-direction:row;font-size:13px;min-height:54px}
 }
-@media(max-width:1023px) and (prefers-reduced-motion:no-preference) {
+@media(max-width:1023px) {
   .admin-shell {--mobile-ease:cubic-bezier(.22,.75,.3,1)}
   .admin-sidebar {transition:transform 240ms var(--mobile-ease),visibility 240ms}
   .admin-sidebar[aria-hidden=true] {pointer-events:none}
   .ad-menu-backdrop {transition:opacity 200ms ease}
-  .ad-tabs::before {transition:left 260ms var(--mobile-ease),opacity 140ms ease}
-  .ad-tabs a,.admin-shell [aria-label="Välj dag"] button {transition:background-color 160ms ease,color 160ms ease}
-  .admin-content>div:first-child:not(.h-64),.admin-shell .app-dialog-overlay {animation:admin-fade 160ms ease-out}
+  .admin-shell [aria-label="Välj dag"] button {transition:background-color 160ms ease,color 160ms ease}
+  .admin-shell .app-dialog-overlay {animation:admin-fade 160ms ease-out}
   .admin-shell .app-dialog {animation:admin-sheet 230ms var(--mobile-ease)}
   .admin-notification-panel,.ad-weeks>details[open]>div {animation:admin-dropdown 180ms var(--mobile-ease)}
   .ad-theme-toggle:active svg {transform:scale(.88)}
   .ad-theme-toggle svg {transition:transform 150ms var(--mobile-ease)}
 
-  /* Dark grows from the toggle; returning to light retracts the same circle. */
   html.theme-changing:has(.admin-shell)::view-transition {pointer-events:none}
-  html.theme-changing:has(.admin-shell)::view-transition-new(root) {
-    animation:theme-reveal 360ms cubic-bezier(.32,.08,.22,1) both;
-  }
-  html.theme-changing:not(.dark):has(.admin-shell)::view-transition-new(root) {animation:none;z-index:0}
-  html.theme-changing:not(.dark):has(.admin-shell)::view-transition-old(root) {
-    z-index:1;animation:theme-reveal 360ms cubic-bezier(.78,0,.68,.92) reverse both;
-  }
 }
 @keyframes admin-fade {from {opacity:0} to {opacity:1}}
 @keyframes admin-sheet {from {transform:translateY(16px)} to {transform:translateY(0)}}
 @keyframes admin-dropdown {from {opacity:0;transform:translateY(-6px)} to {opacity:1;transform:translateY(0)}}
-@media(max-width:1023px) and (prefers-reduced-motion:reduce) {
-  .admin-shell *,.admin-shell *::before,.admin-shell *::after {animation:none!important;transition:none!important}
-}
 @media(max-width:1023px) {
   .ad-header {min-height:calc(56px + env(safe-area-inset-top));padding-inline:8px}
   .admin-shell .admin-content {padding:18px max(14px,env(safe-area-inset-left)) 24px max(14px,env(safe-area-inset-right))}
