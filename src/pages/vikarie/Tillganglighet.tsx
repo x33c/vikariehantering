@@ -253,8 +253,7 @@ export default function Tillganglighet() {
       <div className="mb-5 flex flex-wrap gap-2">
         <button
           onClick={() => öppnaModal('specifikt')}
-          className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white sm:w-auto"
-          style={{ background: 'var(--blue)' }}
+          className="w-full rounded-xl px-4 py-3 text-sm font-semibold accent-fill sm:w-auto"
         >
           <Plus className="inline" size={18}/> Lägg till tillgänglighet
         </button>
@@ -429,7 +428,7 @@ export default function Tillganglighet() {
 
               <div className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-2">
                 <button onClick={() => setModalÖppen(false)} className="min-h-11 rounded-lg border px-4 py-2.5 text-sm font-medium" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>Avbryt</button>
-                <button onClick={spara} disabled={sparar} className="min-h-11 rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50" style={{ background: 'var(--blue)' }}>
+                <button onClick={spara} disabled={sparar} className="min-h-11 rounded-lg px-4 py-2.5 text-sm font-semibold accent-fill disabled:opacity-50">
                   {sparar ? 'Sparar...' : redigerar ? 'Spara ändringar' : 'Spara'}
                 </button>
               </div>

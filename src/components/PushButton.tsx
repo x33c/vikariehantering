@@ -99,7 +99,7 @@ export default function PushButton({ compact = false }: { compact?: boolean }) {
               onClick={aktiv ? stangAv : aktivera}
               disabled={laddar}
               className="rounded-lg px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
-              style={{ background: aktiv ? '#ef4444' : 'var(--blue)' }}
+              style={{ background: aktiv ? '#ef4444' : 'var(--blue)', color: aktiv ? '#fff' : 'var(--on-accent)' }}
             >
               {laddar ? 'Vänta...' : aktiv ? 'Stäng av' : 'Aktivera'}
             </button>

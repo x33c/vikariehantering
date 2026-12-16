@@ -26,7 +26,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = 'primary', size = 'md', loading, children, className = '', disabled, style, ...rest }, ref) => {
     const variantStyle: React.CSSProperties =
-      variant === 'primary' ? { background: 'var(--blue)', color: '#fff' } :
+      variant === 'primary' ? { background: 'var(--blue)', color: 'var(--on-accent)' } :
       variant === 'secondary' ? { background: 'var(--bg-card)', color: 'var(--text)', borderColor: 'var(--border)' } :
       variant === 'danger' ? { background: '#dc2626', color: '#fff' } :
       { background: 'transparent', color: 'var(--text-muted)' };

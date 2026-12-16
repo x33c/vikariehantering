@@ -199,7 +199,7 @@ export default function Datastadning() {
               style={{
                 borderColor: aktiv ? 'var(--accent)' : 'var(--border)',
                 background: aktiv ? 'var(--accent)' : 'var(--bg-card)',
-                color: aktiv ? '#061512' : 'var(--text)',
+                color: aktiv ? 'var(--on-accent)' : 'var(--text)',
               }}
             >
               {label} <span className="ml-1 opacity-75">{counts[typ]}</span>

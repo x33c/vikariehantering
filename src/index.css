@@ -75,6 +75,7 @@ html.theme-changing::view-transition-new(root) {
     --pion: #be516e;
     --pion-dark: #8c3a52;
     --halm: #fce49c;
+    --on-halm: #000;
     --silver: #beccd5;
     --silver-dark: #a6b3bb;
     --turkos: #80c1bf;
@@ -117,7 +118,7 @@ html.theme-changing::view-transition-new(root) {
 
   .dark {
     --control: var(--silver-dark);
-    --on-accent: var(--ink);
+    --on-accent: var(--on-halm);
     --bg: #121416;
     --bg-card: #202328;
     --bg-sidebar: #17191d;
@@ -165,6 +166,11 @@ html.theme-changing::view-transition-new(root) {
 }
 
 @layer components {
+  .accent-fill {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
   .app-surface {
     background: var(--bg-card);
     border-color: var(--border);

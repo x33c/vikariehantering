@@ -481,18 +481,18 @@ export default function MinaPass() {
                         ? 'color-mix(in srgb, var(--blue) 9%, var(--bg))'
                         : 'var(--bg)',
                   borderColor: vald ? 'var(--blue)' : idag ? 'var(--blue)' : 'transparent',
-                  color: vald ? '#fff' : 'var(--text)',
+                  color: vald ? 'var(--on-accent)' : 'var(--text)',
                 }}
               >
                 {datum ? Number(datum.slice(8, 10)) : ''}
                 {harPass && (
                   <span className="absolute bottom-1 left-1/2 flex -translate-x-1/2 gap-1">
-                    {harBokat && <span className="h-1.5 w-1.5 rounded-full" style={{ background: vald ? '#fff' : 'var(--blue)' }} />}
-                    {harFörfrågan && <span className="h-1.5 w-1.5 rounded-full" style={{ background: vald ? '#fff' : '#f59e0b' }} />}
+                    {harBokat && <span className="h-1.5 w-1.5 rounded-full" style={{ background: vald ? 'var(--on-accent)' : 'var(--blue)' }} />}
+                    {harFörfrågan && <span className="h-1.5 w-1.5 rounded-full" style={{ background: vald ? 'var(--on-accent)' : '#f59e0b' }} />}
                   </span>
                 )}
                 {dagensPass.length > 1 && (
-                  <span className="absolute right-1 top-1 text-[9px] leading-none" style={{ color: vald ? '#fff' : 'var(--blue)' }}>
+                  <span className="absolute right-1 top-1 text-[9px] leading-none" style={{ color: vald ? 'var(--on-accent)' : 'var(--blue)' }}>
                     {dagensPass.length}
                   </span>
                 )}
@@ -698,8 +698,7 @@ export default function MinaPass() {
                     type="button"
                     onClick={skickaTidsförslag}
                     disabled={sparar}
-                    className="mt-2 w-full rounded-lg px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
-                    style={{ background: 'var(--blue)' }}
+                    className="mt-2 w-full rounded-lg px-4 py-2.5 text-sm font-semibold accent-fill disabled:opacity-50"
                   >
                     {sparar ? 'Skickar...' : 'Skicka för godkännande'}
                   </button>
@@ -766,8 +765,7 @@ export default function MinaPass() {
             <button
               onClick={skickaMeddelande}
               disabled={sparar || !nyttMeddelande.trim()}
-              className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
-              style={{ background: 'var(--blue)' }}
+              className="w-full rounded-xl px-4 py-3 text-sm font-semibold accent-fill disabled:opacity-50"
             >
               {sparar ? 'Skickar...' : 'Skicka meddelande'}
             </button>

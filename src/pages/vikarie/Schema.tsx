@@ -21,8 +21,7 @@ export default function Schema() {
           href={SCHEMA_URL}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white"
-          style={{ background: 'var(--blue)' }}
+          className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold accent-fill"
         >
           <ExternalLink size={16} className="mr-2"/>Öppna i ny flik
         </a>

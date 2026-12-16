@@ -1805,8 +1805,8 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
                 </p>
               </div>
               <label
-                className="relative inline-flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold text-white focus-within:outline focus-within:outline-2 focus-within:outline-offset-2"
-                style={{ background: 'var(--blue)', opacity: laddarUppBilaga ? 0.65 : 1 }}
+                className="relative inline-flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold accent-fill focus-within:outline focus-within:outline-2 focus-within:outline-offset-2"
+                style={{ opacity: laddarUppBilaga ? 0.65 : 1 }}
               >
                 {laddarUppBilaga ? 'Laddar upp...' : 'Lägg till fil'}
                 <input
@@ -3204,7 +3204,7 @@ export default function Bemanning() {
                             style={{
                               background: aktiv ? 'var(--blue)' : 'var(--bg)',
                               borderColor: aktiv ? 'var(--blue)' : 'var(--border)',
-                              color: aktiv ? '#fff' : 'var(--text-muted)',
+                              color: aktiv ? 'var(--on-accent)' : 'var(--text-muted)',
                             }}
                           >
                             {snabbfilterLabel(filter.id)}
@@ -3297,7 +3297,7 @@ export default function Bemanning() {
                     style={{
                       background: aktiv ? 'var(--blue)' : 'var(--bg-card)',
                       borderColor: aktiv ? 'var(--blue)' : 'var(--border)',
-                      color: aktiv ? '#fff' : 'var(--text-muted)',
+                      color: aktiv ? 'var(--on-accent)' : 'var(--text-muted)',
                     }}
                   >
                     <span>{snabbfilterLabel(f.id)}</span>
@@ -3316,7 +3316,7 @@ export default function Bemanning() {
                 style={{
                   background: döljPasserade ? 'var(--blue)' : 'var(--bg-card)',
                   borderColor: döljPasserade ? 'var(--blue)' : 'var(--border)',
-                  color: döljPasserade ? '#fff' : 'var(--text-muted)',
+                  color: döljPasserade ? 'var(--on-accent)' : 'var(--text-muted)',
                 }}
               >
                 {döljPasserade ? 'Visar aktiva' : 'Dölj passerade'}
@@ -3379,7 +3379,7 @@ export default function Bemanning() {
               return (
                 <div key={`${grupp.personal_id}_${grupp.datum}`} className="rounded-xl border p-3 shadow-sm sm:p-4" style={{ background: 'var(--bg-card)', borderColor: alleMarkerade ? 'var(--blue)' : 'var(--border)' }}>
                   <div className="flex items-start gap-3">
-                    <button type="button" aria-pressed={alleMarkerade} onClick={(e) => { e.stopPropagation(); sättGruppMarkerad(grupp, !alleMarkerade, index, e.shiftKey); }} className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border" style={{ background: alleMarkerade ? 'var(--blue)' : 'var(--input-bg)', borderColor: alleMarkerade ? 'var(--blue)' : 'var(--border)', color: alleMarkerade ? '#fff' : 'var(--text-subtle)' }}>{alleMarkerade ? '✓' : ''}</button>
+                    <button type="button" aria-pressed={alleMarkerade} onClick={(e) => { e.stopPropagation(); sättGruppMarkerad(grupp, !alleMarkerade, index, e.shiftKey); }} className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border" style={{ background: alleMarkerade ? 'var(--blue)' : 'var(--input-bg)', borderColor: alleMarkerade ? 'var(--blue)' : 'var(--border)', color: alleMarkerade ? 'var(--on-accent)' : 'var(--text-subtle)' }}>{alleMarkerade ? '✓' : ''}</button>
                     <button type="button" onClick={(e) => öppnaPassDetaljer(grupp.pass[0], e.currentTarget)} className="min-w-0 flex-1 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                       <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>{new Date(`${grupp.datum}T12:00:00`).toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
                       <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{tidFrån}–{tidTill}</p>
@@ -3420,7 +3420,7 @@ export default function Bemanning() {
                         </div>
                         <div className="flex items-center gap-2">
                           {dagHarÅtgärd && (
-                            <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ color: 'var(--ink)', background: 'var(--halm)' }}>
+                            <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ color: 'var(--on-halm)', background: 'var(--halm)' }}>
                               Åtgärd
                             </span>
                           )}
@@ -3429,7 +3429,7 @@ export default function Bemanning() {
                             onClick={() => öppnaSkapaPass(datum)}
                             disabled={dagLast}
                             className="rounded-full border px-2.5 py-1 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                            style={{ borderColor: 'var(--blue)', background: 'var(--blue)', color: '#fff' }}
+                            style={{ borderColor: 'var(--blue)', background: 'var(--blue)', color: 'var(--on-accent)' }}
                           >
                             + Pass
                           </button>

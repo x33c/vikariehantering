@@ -437,8 +437,7 @@ export default function AdminNotiser({ placement = 'down', compact = false }: { 
                           type="button"
                           onClick={() => beslutaOmTidsförslag(notis.pass_id!, 'godkand')}
                           disabled={beslutar}
-                          className="rounded-lg px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
-                          style={{ background: 'var(--blue)' }}
+                          className="rounded-lg px-3 py-2 text-xs font-semibold accent-fill disabled:opacity-50"
                         >
                           {beslutar ? 'Sparar...' : 'Godkänn'}
                         </button>

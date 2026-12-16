@@ -11,6 +11,11 @@ const initial = {id:'proposal',pass_id:pass.id,vikarie_id:'sub',datum:pass.datum
 let proposal;
 let deleted;
 const alerts = [];
+async function checkAccent(button) {
+  await button.waitFor();
+  const colors = await button.evaluate(el => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color]);
+  assert.deepEqual(colors, ['rgb(252, 228, 156)', 'rgb(0, 0, 0)'], 'Dark mode needs black text on yellow');
+}
 const availability = [1,2,3,4,5].map(i=>({id:String(i),vikarie_id:'sub',tillgänglig:i!==3,
   datum:i===5?null:'2027-01-0'+i,återkommande:i===5,veckodag:i===5?1:null}));
 (async()=>{
@@ -23,6 +28,7 @@ const availability = [1,2,3,4,5].map(i=>({id:String(i),vikarie_id:'sub',tillgän
       page.on('pageerror',err=>errors.push(err.message));
       page.setDefaultTimeout(8000);
       await page.addInitScript(({token,user})=>{
+        localStorage.setItem('tema','dark');
         localStorage.setItem('notis_lathund_visad_user','true');
         localStorage.setItem('sb-pass-bilagor-test-auth-token',JSON.stringify({access_token:token,refresh_token:'fake',token_type:'bearer',expires_at:4102444800,user}));
       },{token,user});
@@ -64,6 +70,7 @@ const availability = [1,2,3,4,5].map(i=>({id:String(i),vikarie_id:'sub',tillgän
         await goto('admin/vikariepass?pass=shift');
         await page.locator('summary').filter({hasText:'Förläng passet'}).tap();
         await page.getByLabel('Ny sluttid').fill('17:00');
+        await checkAccent(page.getByRole('button',{name:'Skicka förfrågan om förlängning'}));
         await tap('Skicka förfrågan om förlängning');
         await page.getByText('Väntar på svar',{exact:true}).first().waitFor();
         assert.equal(await page.getByLabel('Till kl',{exact:true}).inputValue(),'16:30');
@@ -78,12 +85,15 @@ const availability = [1,2,3,4,5].map(i=>({id:String(i),vikarie_id:'sub',tillgän
         assert.equal(proposal.status,'declined');
         proposal={...initial};
         await goto('vikarie/mina-pass');
+        await checkAccent(page.getByRole('button',{name:'Tacka ja',exact:true}));
         await tap('Tacka ja');
+        await checkAccent(page.getByRole('button',{name:'Ja, förläng passet'}));
         await tap('Ja, förläng passet');
         await page.getByText(/Du tackade ja/).waitFor();
         assert.equal(proposal.status,'accepted');
         assert.equal(alerts.length,3);
         await goto('vikarie/tillganglighet');
+        await checkAccent(page.getByRole('button',{name:'Lägg till tillgänglighet'}));
         await tap('Rensa flera');
         await page.getByLabel('Från datum').fill('2027-01-01');
         await page.getByLabel('Till datum').fill('2027-01-03');

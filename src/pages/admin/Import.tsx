@@ -21,7 +21,7 @@ function matchaPersonal(signatur: string, personal: Personal[]): {
 function MatchningsBadge({ status }: { status: Matchningsstatus }) {
   const s: Record<Matchningsstatus, { label: string; cls: string }> = {
     matchad: { label: 'Matchad', cls: 'bg-green-100 text-green-700' },
-    osäker: { label: 'Osäker', cls: 'bg-yellow-100 text-yellow-700' },
+    osäker: { label: 'Osäker', cls: 'bg-yellow-100 text-yellow-700 dark:text-black' },
     omatchad: { label: 'Omatchad', cls: 'bg-red-100 text-red-700' },
     ignorerad: { label: 'Ignorerad', cls: 'bg-gray-100 text-gray-500' },
   };
@@ -394,8 +394,7 @@ export default function Import() {
             />
             <label
               htmlFor="fil-upload"
-              className="inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
-              style={{ background: 'var(--accent)' }}
+              className="inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-medium accent-fill transition hover:opacity-90"
             >
               Välj fil
             </label>

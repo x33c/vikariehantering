@@ -22,7 +22,7 @@ export function MobilePlanningDay({ days, selected, counts, onSelect, disabled =
         return <button key={day} type="button" disabled={disabled} aria-pressed={active}
           aria-label={date.toLocaleDateString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           onClick={() => onSelect(day)} className="min-h-16 min-w-0 rounded-md border px-1 py-2 text-center disabled:opacity-50"
-          style={{ background: active ? 'var(--blue)' : 'var(--bg-card)', color: active ? '#fff' : 'var(--text)', borderColor: active ? 'var(--blue)' : 'var(--border)' }}>
+          style={{ background: active ? 'var(--blue)' : 'var(--bg-card)', color: active ? 'var(--on-accent)' : 'var(--text)', borderColor: active ? 'var(--blue)' : 'var(--border)' }}>
           <span className="block text-xs capitalize">{date.toLocaleDateString('sv-SE', { weekday: 'short' })}</span>
           <span className="block text-sm font-semibold">{date.getDate()}/{date.getMonth() + 1}</span>
           <span className="block text-[10px]">{counts[index] ?? 0} st</span>

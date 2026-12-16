@@ -81,7 +81,7 @@ function VikarieModal({ öppen, onStäng, vikarie, onSparad }: {
           ))}
           <div className="flex justify-end gap-2 pt-2">
             <button onClick={onStäng} className="rounded-md border px-4 py-2 text-sm" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text)' }}>Avbryt</button>
-            <button onClick={spara} disabled={laddar} className="rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50" style={{ background: 'var(--blue)' }}>
+            <button onClick={spara} disabled={laddar} className="rounded-md px-4 py-2 text-sm font-medium accent-fill disabled:opacity-50">
               {laddar ? 'Sparar…' : 'Spara'}
             </button>
           </div>
@@ -297,7 +297,7 @@ function KontoModal({ vikarie, öppen, onStäng, onUppdaterad }: {
               onClick={sparaRoll}
               disabled={laddarRoll || !vikarie.profil_id}
               className="mt-3 w-full rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-              style={{ background: roll === 'admin' ? 'var(--danger)' : 'var(--blue)' }}
+              style={{ background: roll === 'admin' ? 'var(--danger)' : 'var(--blue)', color: roll === 'admin' ? '#fff' : 'var(--on-accent)' }}
             >
               {laddarRoll ? 'Sparar roll…' : vikarie.profil_id ? 'Spara roll' : 'Skapa konto först'}
             </button>
@@ -316,8 +316,7 @@ function KontoModal({ vikarie, öppen, onStäng, onUppdaterad }: {
               type="button"
               onClick={sparaKonto}
               disabled={laddar}
-              className="rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-              style={{ background: 'var(--blue)' }}
+              className="rounded-lg px-4 py-2 text-sm font-medium accent-fill disabled:opacity-60"
             >
               {laddar ? 'Sparar…' : 'Spara konto'}
             </button>
@@ -535,7 +534,7 @@ function TillgänglighetModal({
                   className="flex-1 rounded-md px-3 py-2 text-sm font-semibold transition"
                   style={{
                     background: aktiv ? 'var(--blue)' : 'transparent',
-                    color: aktiv ? '#fff' : 'var(--text)',
+                    color: aktiv ? 'var(--on-accent)' : 'var(--text)',
                   }}
                 >
                   {typ === 'datum' ? 'Datum' : 'Veckodag'}
@@ -652,8 +651,7 @@ function TillgänglighetModal({
               type="button"
               onClick={sparaTillgänglighet}
               disabled={sparar}
-              className="rounded-md px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-              style={{ background: 'var(--blue)' }}
+              className="rounded-md px-4 py-2 text-sm font-semibold accent-fill disabled:opacity-50"
             >
               {sparar ? 'Sparar...' : redigerar ? 'Spara ändring' : 'Lägg till'}
             </button>
@@ -931,8 +929,7 @@ export default function Vikarier() {
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-semibold" style={{ color: 'var(--text)' }}>Vikarier</h1>
         <button onClick={() => setModal({ öppen: true })}
-          className="rounded-md px-4 py-2 text-sm font-medium text-white"
-          style={{ background: 'var(--blue)' }}>
+          className="rounded-md px-4 py-2 text-sm font-medium accent-fill">
           + Lägg till vikarie
         </button>
       </div>
@@ -950,8 +947,7 @@ export default function Vikarier() {
           <button
             onClick={() => öppnaMeddelande('vanlig')}
             disabled={markeradeIds.size === 0 || hämtarUppdateringar}
-            className="rounded-md px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
-            style={{ background: 'var(--blue)' }}>
+            className="rounded-md px-3 py-2 text-sm font-medium accent-fill disabled:opacity-50">
             Skicka meddelande ({markeradeIds.size})
           </button>
           <button
@@ -969,7 +965,7 @@ export default function Vikarier() {
         <div className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed py-16" style={{ borderColor: 'var(--border)' }}>
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>Inga vikarier registrerade.</p>
           <button onClick={() => setModal({ öppen: true })}
-            className="rounded-md px-3 py-1.5 text-xs font-medium text-white" style={{ background: 'var(--blue)' }}>Lägg till vikarie</button>
+            className="rounded-md px-3 py-1.5 text-xs font-medium accent-fill">Lägg till vikarie</button>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
@@ -1013,7 +1009,7 @@ export default function Vikarier() {
                         På ({pushAntalByProfilId[v.profil_id]})
                       </span>
                     ) : (
-                      <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">Av</span>
+                      <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700 dark:text-black">Av</span>
                     )}
                   </td>
                   <td className="record-actions px-4 py-3 text-right">
@@ -1107,8 +1103,7 @@ export default function Vikarier() {
               <button
                 onClick={skickaMassmeddelande}
                 disabled={skickarMass}
-                className="rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-                style={{ background: 'var(--blue)' }}>
+                className="rounded-md px-4 py-2 text-sm font-medium accent-fill disabled:opacity-50">
                 {skickarMass ? 'Skickar…' : 'Skicka'}
               </button>
             </div>

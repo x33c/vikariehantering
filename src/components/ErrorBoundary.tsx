@@ -39,7 +39,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             onClick={() => window.location.reload()}
             style={{
               marginTop: 24, padding: '8px 20px', borderRadius: 8,
-              background: 'var(--blue)', color: '#fff', fontSize: 14,
+              background: 'var(--blue)', color: 'var(--on-accent)', fontSize: 14,
               border: 'none', cursor: 'pointer'
             }}
           >

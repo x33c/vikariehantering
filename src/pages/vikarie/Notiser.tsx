@@ -263,7 +263,7 @@ export default function VikarieNotiser() {
               </div>
             )}
 
-            <button type="button" onClick={stäng} className="mt-6 w-full rounded-xl px-4 py-3 text-sm font-semibold text-white" style={{ background: 'var(--blue)' }}>
+            <button type="button" onClick={stäng} className="mt-6 w-full rounded-xl px-4 py-3 text-sm font-semibold accent-fill">
               Stäng
             </button>
           </div>

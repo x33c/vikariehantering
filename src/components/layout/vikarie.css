@@ -80,7 +80,7 @@
 .vp-offer,.vp-booking { min-width:0; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:16px; box-shadow:0 2px 3px #00000004; display:flex; flex-direction:column }
 .vp-offer-head,.vp-meta,.vp-meta span,.vp-actions,.vp-actions button,.vp-availability h2,.vp-key,.vp-key span { display:flex; align-items:center; gap:8px }
 .vp-offer-head { gap:14px }
-.vp-offer-head time { display:flex; flex-direction:column; justify-content:center; text-align:center; font-size:22px; font-weight:700; line-height:1.12; width:54px; height:56px; flex:none; border-radius:8px; color:var(--ink); background:var(--halm) }
+.vp-offer-head time { display:flex; flex-direction:column; justify-content:center; text-align:center; font-size:22px; font-weight:700; line-height:1.12; width:54px; height:56px; flex:none; border-radius:8px; color:var(--on-halm); background:var(--halm) }
 .vp-offer-head time span { text-transform:uppercase; font-size:13px; margin-bottom:3px }
 .vp-offer-head strong { font-size:22px; font-weight:650 }
 .vp-meta { margin:14px 0 16px; font-size:15px; color:var(--text-muted); flex-wrap:wrap; gap:8px 18px }

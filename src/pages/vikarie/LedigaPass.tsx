@@ -187,8 +187,7 @@ function PassKort({
 
       <div className="vp-actions">
         <button type="button" onClick={onKlick} disabled={disabled}
-          className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
-          style={{ background: 'var(--blue)' }}>
+          className="w-full rounded-xl px-4 py-3 text-sm font-semibold accent-fill transition hover:opacity-90 disabled:opacity-50">
           <Check size={17}/>{knappText}
         </button>
         {secondaryText && onSecondary && (
@@ -593,8 +592,7 @@ export default function LedigaPass() {
                   setFel('');
                   tackaJa(grupp);
                 }}
-                className="rounded-xl px-4 py-3 text-sm font-semibold text-white disabled:opacity-50"
-                style={{ background: 'var(--blue)' }}
+                className="rounded-xl px-4 py-3 text-sm font-semibold accent-fill disabled:opacity-50"
               >
                 {sparar ? 'Bokar...' : 'Ja, boka'}
               </button>

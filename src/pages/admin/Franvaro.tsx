@@ -142,7 +142,7 @@ function frånvaroPassStatus(pass: Vikariepass[], löst: boolean, behöverVikari
   if (allaBemannade) return { text: 'bemannat', färg: 'var(--ink)', bg: 'var(--turkos)' };
 
   const saknarVikarie = pass.some((p) => !p.vikarie_id && p.status !== 'avbokat');
-  if (saknarVikarie) return { text: 'utan vikarie', färg: 'var(--ink)', bg: 'var(--halm)' };
+  if (saknarVikarie) return { text: 'utan vikarie', färg: 'var(--on-halm)', bg: 'var(--halm)' };
 
   return {
     text: pass.length === 1 ? '1 pass skapat' : `${pass.length} pass skapade`,
@@ -356,7 +356,7 @@ function SchemaVal({
                 style={{
                   background: vald ? 'var(--accent)' : 'transparent',
                   borderColor: vald ? 'var(--accent)' : 'var(--border)',
-                  color: vald ? '#fff' : 'var(--text-muted)',
+                  color: vald ? 'var(--on-accent)' : 'var(--text-muted)',
                 }}
               >
                 {vald ? '✓' : ''}
@@ -1226,7 +1226,7 @@ export default function Franvaro() {
               aria-pressed={visaLista}
               onClick={() => setVisaLista(!visaLista)}
               className="shrink-0 snap-start rounded-full border px-3 py-1.5 font-semibold transition hover:shadow-sm focus:outline-none focus:ring-2"
-              style={{ background: visaLista ? 'var(--accent)' : 'var(--bg)', borderColor: visaLista ? 'var(--accent)' : 'var(--border)', color: visaLista ? '#fff' : 'var(--text)' }}
+              style={{ background: visaLista ? 'var(--accent)' : 'var(--bg)', borderColor: visaLista ? 'var(--accent)' : 'var(--border)', color: visaLista ? 'var(--on-accent)' : 'var(--text)' }}
             >
               {visaLista ? 'Dölj historiklista' : 'Visa historiklista'}
             </button>
@@ -1290,8 +1290,7 @@ export default function Franvaro() {
                     <button
                       type="button"
                       onClick={() => setModal({ öppen: true, datum: dag })}
-                      className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2"
-                      style={{ background: 'var(--accent)' }}
+                      className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold accent-fill shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2"
                       aria-label={`Registrera frånvaro ${kortDatum(dag)}`}
                     >
                       + Frånvaro
@@ -1335,8 +1334,7 @@ export default function Franvaro() {
                   <button
                     type="button"
                     onClick={() => setModal({ öppen: true, datum: dag })}
-                    className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold text-white opacity-80 shadow-sm transition hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2"
-                    style={{ background: 'var(--accent)' }}
+                    className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold accent-fill opacity-80 shadow-sm transition hover:opacity-100 focus:opacity-100 focus:outline-none focus:ring-2"
                     aria-label={`Registrera frånvaro ${kortDatum(dag)}`}
                   >
                     <Plus size={17}/>

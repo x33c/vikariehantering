@@ -927,7 +927,7 @@ export default function Utskick() {
                   className="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
                   style={{
                     background: aktiv ? 'var(--accent)' : 'transparent',
-                    color: aktiv ? '#fff' : 'var(--text-muted)',
+                    color: aktiv ? 'var(--on-accent)' : 'var(--text-muted)',
                   }}
                 >
                   {label}

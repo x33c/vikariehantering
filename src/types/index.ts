@@ -318,7 +318,7 @@ export const PASS_STATUS_LABELS: Record<PassStatus, string> = {
 export const PASS_STATUS_COLORS: Record<PassStatus, string> = {
   obokat: 'bg-red-100 text-red-700',
   notifierat: 'bg-blue-100 text-blue-700',
-  bokat: 'bg-yellow-100 text-yellow-700',
+  bokat: 'bg-yellow-100 text-yellow-700 dark:text-black',
   bekräftat: 'bg-green-100 text-green-700',
   avbokat: 'bg-gray-100 text-gray-500',
 };
