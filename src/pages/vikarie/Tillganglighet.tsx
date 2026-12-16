@@ -3,6 +3,7 @@ import { vikariApi } from '../../lib/api';
 import { useAuth } from '../../hooks/useAuth';
 import type { Vikarie, VikarieTillgänglighet } from '../../types';
 import { VECKODAG_LABELS } from '../../types';
+import { Alert, Button, Input, Modal, Select } from '../../components/ui';
 
 import { Plus, CalendarDays, Repeat2, Pencil, Trash2 } from 'lucide-react';
 
@@ -64,8 +65,14 @@ export default function Tillganglighet() {
   const [vikarie, setVikarie] = useState<Vikarie | null>(null);
   const [tillg, setTillg] = useState<VikarieTillgänglighet[]>([]);
   const [laddar, setLaddar] = useState(true);
+  const [hämtfel, setHämtfel] = useState(false);
   const [modalÖppen, setModalÖppen] = useState(false);
   const [raderaId, setRaderaId] = useState<string | null>(null);
+  const [rensning, setRensning] = useState('');
+  const [från, setFrån] = useState('');
+  const [till, setTill] = useState('');
+  const [ävenOtillgänglig, setÄvenOtillgänglig] = useState(false);
+  const [bekräfta, setBekräfta] = useState(false);
   const [redigerar, setRedigerar] = useState<VikarieTillgänglighet | null>(null);
   const [typ, setTyp] = useState<Typ>('specifikt');
   const [form, setForm] = useState(tomForm);
@@ -79,8 +86,9 @@ export default function Tillganglighet() {
       const v = vRes.data as Vikarie | null;
       setVikarie(v);
       if (v) {
-        const tRes = await vikariApi.hämtaTillgänglighet(v.id);
-        setTillg((tRes.data ?? []) as VikarieTillgänglighet[]);
+        const tRes = await vikariApi.hämtaTillgänglighetFörFlera([v.id]);
+        setHämtfel(!!tRes.error);
+        setTillg(tRes.data ?? []);
       }
       setLaddar(false);
     }
@@ -183,11 +191,35 @@ export default function Tillganglighet() {
     setForm(tomForm);
   }
 
-  async function radera() {
-    if (!raderaId) return;
-    await vikariApi.raderaTillgänglighet(raderaId);
-    setTillg(prev => prev.filter(t => t.id !== raderaId));
+  function stängRensning() {
     setRaderaId(null);
+    setRensning('');
+    setBekräfta(false);
+    setFel('');
+  }
+
+  const valda = tillg.filter(rad => {
+    if (raderaId) return rad.id === raderaId;
+    if (!rad.tillgänglig && !ävenOtillgänglig) return false;
+    if (rensning === 'alla') return true;
+    if (rensning === 'vecka') return rad.återkommande;
+    if (rensning === 'datum') return !rad.återkommande;
+    return rensning === 'period' && !rad.återkommande && rad.datum && från && till && rad.datum >= från && rad.datum <= till;
+  });
+
+  async function radera() {
+    if (!vikarie || !valda.length || sparar) return;
+    const ids = new Set(valda.map(rad => rad.id));
+    setSparar(true);
+    setFel('');
+    const res = await vikariApi.rensaTillgänglighet(vikarie.id, [...ids]);
+    setSparar(false);
+    if (res.error || res.data !== ids.size) {
+      setFel('Kunde inte bekräfta borttagningen. Ladda om sidan och kontrollera tillgängligheten.');
+      return;
+    }
+    setTillg(prev => prev.filter(t => !ids.has(t.id)));
+    stängRensning();
   }
 
   if (laddar) {
@@ -197,6 +229,8 @@ export default function Tillganglighet() {
       </div>
     );
   }
+
+  if (hämtfel) return <Alert typ="error">Kunde inte hämta tillgängligheten. Ladda om sidan.</Alert>;
 
   const återkommande = tillg.filter(t => t.återkommande);
   const specifika = tillg.filter(t => !t.återkommande);
@@ -216,7 +250,7 @@ export default function Tillganglighet() {
         </div>
       )}
 
-      <div className="mb-5">
+      <div className="mb-5 flex flex-wrap gap-2">
         <button
           onClick={() => öppnaModal('specifikt')}
           className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white sm:w-auto"
@@ -224,6 +258,13 @@ export default function Tillganglighet() {
         >
           <Plus className="inline" size={18}/> Lägg till tillgänglighet
         </button>
+        {tillg.length > 1 && <Button variant="secondary" className="min-h-11 w-full sm:w-auto" onClick={() => {
+          setFel('');
+          setFrån('');
+          setTill('');
+          setÄvenOtillgänglig(false);
+          setRensning(specifika.length ? 'period' : 'vecka');
+        }}><Trash2 size={16}/>Rensa flera</Button>}
       </div>
 
       {tillg.length === 0 ? (
@@ -248,7 +289,7 @@ export default function Tillganglighet() {
                     {t.anteckning && <p className="vp-muted">{t.anteckning}</p>}
                   </div>
                   <button title="Redigera" aria-label={'Redigera ' + dag} onClick={() => öppnaRedigera(t)}><Pencil size={17}/></button>
-                  <button title="Ta bort" aria-label={'Ta bort ' + dag} onClick={() => setRaderaId(t.id)}><Trash2 size={17}/></button>
+                  <button title="Ta bort" aria-label={'Ta bort ' + dag} onClick={() => { setFel(''); setRaderaId(t.id); }}><Trash2 size={17}/></button>
                 </article>;
               })}
             </section>
@@ -397,18 +438,40 @@ export default function Tillganglighet() {
         </div>
       )}
 
-      {raderaId && (
-        <div className="vp-overlay fixed inset-0 z-50 flex items-end justify-center overflow-hidden px-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-2 sm:items-center sm:p-4">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setRaderaId(null)} />
-          <div className="relative w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] overflow-x-hidden rounded-2xl border p-4 shadow-xl sm:w-full sm:max-w-sm sm:p-5" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
-            <h2 className="mb-4 text-base font-semibold" style={{ color: 'var(--text)' }}>Ta bort tillgänglighet?</h2>
-            <div className="flex gap-2">
-              <button onClick={() => setRaderaId(null)} className="min-h-11 rounded-lg border px-4 py-2.5 text-sm font-medium" style={{ borderColor: 'var(--border)', color: 'var(--text)' }}>Avbryt</button>
-              <button onClick={radera} className="flex-1 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white">Ta bort</button>
-            </div>
+      <Modal öppen={!!(rensning || raderaId)} bredd="sm" onStäng={() => { if (!sparar) stängRensning(); }}
+        titel={bekräfta || raderaId ? 'Ta bort tillgänglighet?' : 'Rensa tillgänglighet'}>
+        <div className="grid gap-3 text-sm">
+          {!bekräfta && !raderaId && <>
+            <Select label="Urval" value={rensning} onChange={e => setRensning(e.target.value)}>
+              <option value="period">Datumintervall</option>
+              <option value="datum">Alla specifika datum</option>
+              <option value="vecka">Alla återkommande dagar</option>
+              <option value="alla">Alla datum och återkommande dagar</option>
+            </Select>
+            {rensning === 'period' && <>
+              <Input type="date" label="Från datum" value={från} onChange={e => setFrån(e.target.value)}/>
+              <Input type="date" label="Till datum" min={från} value={till} onChange={e => setTill(e.target.value)}/>
+              {till && till < från && <Alert typ="error">Slutdatum får inte vara före startdatum.</Alert>}
+            </>}
+            {tillg.some(rad => !rad.tillgänglig) && <label className="flex min-h-11 items-center gap-2">
+              <input type="checkbox" className="h-5 w-5" checked={ävenOtillgänglig}
+                onChange={e => setÄvenOtillgänglig(e.target.checked)}/>Även ”Inte tillgänglig”
+            </label>}
+          </>}
+          <p aria-live="polite">{valda.length} {valda.length === 1 ? 'post' : 'poster'} · Bokade pass påverkas inte.</p>
+          {(bekräfta || raderaId) && <ul className="max-h-44 overflow-y-auto">
+            {valda.map(rad => <li key={rad.id}>{rad.datum ?? formatRad(rad).dag} · {formatRad(rad).tid}
+              {!rad.tillgänglig && ' · Inte tillgänglig'}</li>)}
+          </ul>}
+          {fel && <Alert typ="error">{fel}</Alert>}
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" disabled={sparar} onClick={stängRensning}>Avbryt</Button>
+            {bekräfta || raderaId ?
+              <Button variant="danger" loading={sparar} onClick={radera}>Ta bort</Button> :
+              <Button disabled={!valda.length} onClick={() => setBekräfta(true)}>Granska</Button>}
           </div>
         </div>
-      )}
+      </Modal>
     </div>
   );
 }

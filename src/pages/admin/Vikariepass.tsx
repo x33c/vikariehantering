@@ -2,6 +2,7 @@ import { Check, ChevronDown, Lock, LockOpen, Plus, Search, SlidersHorizontal, X 
 import { visaKommentar } from '../../lib/display';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { RequestExtension } from '../../components/ShiftExtensions';
 import { passApi, historikApi, vikariApi, notisApi, personalApi, frånvaroApi, passmeddelandeApi, passTidsändringApi, passbilagaApi } from '../../lib/api';
 import type { Bemanning, Frånvaro, PassStatus, Vikarie, Passhistorik, Personal, VikarieTillgänglighet, Schemarad, Passmeddelande, PassTidsändring, PassBilaga } from '../../types';
 import { PASS_STATUS_LABELS, PASS_STATUS_COLORS, HÄNDELSE_LABELS } from '../../types';
@@ -1499,6 +1500,10 @@ function PassDetaljer({ pass, vikarier, personal, dagLast = false, isLocked, onS
           </div>
         </div>
 
+        {harAktivBokning && !ärPassPasserat(pass) && (
+          <RequestExtension key={pass.id + pass.vikarie_id + pass.updated_at} pass={pass}
+            name={tillsattVikarie?.namn ?? 'Vikarien'} locked={dagLast || sparar} dirty={tiderÄndrade} />
+        )}
         <section className="border-y py-3">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">

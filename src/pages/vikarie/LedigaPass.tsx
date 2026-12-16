@@ -6,6 +6,7 @@ import type { Vikariepass, Vikarie, PassBilaga } from '../../types';
 import { visaGruppInfo, visaKortNamn } from '../../lib/display';
 
 import { Link } from 'react-router-dom';
+import { ExtensionInbox } from '../../components/ShiftExtensions';
 import { ArrowRight, Check, X, UsersRound, UserRound, CalendarCheck2 } from 'lucide-react';
 
 interface Passgrupp {
@@ -413,6 +414,7 @@ export default function LedigaPass() {
         <p className="vp-muted capitalize">{new Date().toLocaleDateString('sv-SE',{weekday:'long', day:'numeric', month:'long'})}</p>
         <h1>{förstaNamn ? `Hej, ${förstaNamn}!` : 'Pass'}</h1>
       </div>
+      {minVikarie && <ExtensionInbox key={minVikarie.id} sub={minVikarie.id} onAccept={ladda}/>}
       {minVikarie && nästa && <Link className="vp-next" to="/vikarie/mina-pass">
         <CalendarCheck2 size={26}/>
         <div className="min-w-0">

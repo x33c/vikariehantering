@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Archive, CalendarX2, ChevronLeft, ChevronRight, MessageSquare, Paperclip } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { ExtensionInbox } from '../../components/ShiftExtensions';
 import { VikariePassDialog } from '../../components/VikariePassDialog';
 import { Confirm } from '../../components/ui';
 import { passApi, vikariApi, passmeddelandeApi, passTidsändringApi, historikApi, notisApi, passbilagaApi } from '../../lib/api';
@@ -408,6 +409,13 @@ export default function MinaPass() {
             </button>
           )}
       </div>
+      {minVikarie && <ExtensionInbox key={minVikarie.id} sub={minVikarie.id} onAccept={row => {
+        setPass(prev => prev.map(p => p.id === row.pass_id
+          ? { ...p, tid_från: row.new_start, tid_till: row.new_end } : p));
+        setValdDatum(row.datum);
+        setKalenderDatum(row.datum);
+        setVisaValdaDagensPass(true);
+      }}/>}
       <div className="vp-planner">
       <section className="mb-4 rounded-2xl border p-3 sm:p-4" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <div className="mb-3 flex items-center justify-between gap-2">

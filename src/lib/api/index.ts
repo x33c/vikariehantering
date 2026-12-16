@@ -177,6 +177,11 @@ export const vikariApi = {
     if (!res.error) signaleraTillgänglighetÄndrad(data.vikarie_id);
     return res;
   },
+  async rensaTillgänglighet(vikarieId: string, ids: string[]) {
+    const res = await supabase.rpc('clear_availability', { p_sub: vikarieId, p_ids: ids });
+    if (!res.error) signaleraTillgänglighetÄndrad(vikarieId);
+    return res;
+  },
   async raderaTillgänglighet(id: string) {
     const befintlig = await supabase
       .from('vikarie_tillgänglighet')
