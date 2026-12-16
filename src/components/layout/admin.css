@@ -160,6 +160,12 @@
 .ad-shift:is([data-status="Förfrågan"],[data-status="Avbokning"],[data-status="Delvis bokat"]) {--state:var(--halm);--state-text:var(--on-halm)}
 .ad-shift[data-status=Ledigt] {--state:var(--pion-dark)}
 .ad-shift[data-status=Ledigt] .ad-state {color:white}
+.ad-shift[data-status=Avbokat] {--state:#ffb4b1;--state-text:#641411;--stripe:#ed615b}
+.ad-shift[data-status="Ej publicerad"] {--state:#b6d9ff;--state-text:#103e70;--stripe:#408ce0}
+.ad-shift:is([data-status=Avbokat],[data-status="Ej publicerad"]) {
+  box-shadow:inset 3px 0 var(--stripe)
+}
+.ad-state:has(svg) {gap:4px;white-space:nowrap}
 /* Keep the selector above the stacking context created by the details button's hover filter. */
 .ad-pick {position:absolute;z-index:1;top:2px;right:2px;width:36px;height:36px;display:grid;place-items:center}
 .ad-pick span {width:18px;height:18px;border:1px solid var(--control);border-radius:4px;display:grid;place-items:center}

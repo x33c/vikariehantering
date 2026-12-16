@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Lock, LockOpen, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Check, ChevronDown, CircleX, EyeOff, Lock, LockOpen, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
 import { visaKommentar } from '../../lib/display';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -3131,7 +3131,11 @@ export default function Bemanning() {
         <span>{vald && <Check size={13}/>}</span>
       </button>
       <button type="button" className="ad-shift-open" onClick={e => öppnaPassDetaljer(first, e.currentTarget)}>
-        <span className="ad-state">{status}</span>
+        <span className="ad-state">
+          {status === 'Avbokat' && <CircleX size={14} aria-hidden="true" />}
+          {status === 'Ej publicerad' && <EyeOff size={14} aria-hidden="true" />}
+          {status}
+        </span>
         <strong>{first.tid_från.slice(0,5)}–{last.tid_till.slice(0,5)}</strong>
         <span className="ad-name">{namn || (first.personal ? `För ${grupp.personalNamn}` : grupp.personalNamn)}</span>
         {namn && first.personal && <span className="ad-replaces">Ersätter {grupp.personalNamn}</span>}
