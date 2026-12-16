@@ -1,5 +1,3 @@
-import { ExternalLink } from 'lucide-react';
-
 const SCHEMA_URL =
   import.meta.env.VITE_SCHEMA_URL ??
   'https://web.skola24.se/timetable/timetable-viewer/sundbyberg.skola24.se/Ursvikskolan/';
@@ -7,24 +5,13 @@ const SCHEMA_URL =
 export default function Schema() {
   return (
     <div className="flex min-h-full flex-col p-3 sm:p-6">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold" style={{ color: 'var(--text)' }}>
-            Schema
-          </h1>
-          <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-            Ursvikskolan · Skola24
-          </p>
-        </div>
-
-        <a
-          href={SCHEMA_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-semibold accent-fill"
-        >
-          <ExternalLink size={16} className="mr-2"/>Öppna i ny flik
-        </a>
+      <div className="mb-4">
+        <h1 className="text-xl font-semibold" style={{ color: 'var(--text)' }}>
+          Schema
+        </h1>
+        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+          Ursvikskolan · Skola24
+        </p>
       </div>
 
       <div
@@ -38,9 +25,6 @@ export default function Schema() {
           loading="lazy"
         />
       </div>
-
-      <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
-      </p>
     </div>
   );
 }

@@ -121,7 +121,9 @@ function PassKort({
     <button onClick={onClick} className="vp-booking">
       <span className="flex items-center justify-between gap-2">
         <strong className="text-xl">{pass.tid_från.slice(0,5)}–{pass.tid_till.slice(0,5)}</strong>
-        <span className="vp-tag">{förfrågan ? 'Förfrågan' : PASS_STATUS_LABELS[pass.status]}</span>
+        <span className="vp-tag" data-kind={förfrågan ? 'request' : 'booked'}>
+          {förfrågan ? 'Förfrågan' : PASS_STATUS_LABELS[pass.status]}
+        </span>
       </span>
       <span className="mt-2 block text-sm">{gruppInfo.text}{pass.personal?.namn && ' · För ' + visaKortNamn(pass.personal.namn)}</span>
       <span className="vp-meta">
@@ -470,29 +472,20 @@ export default function MinaPass() {
                   setVisaValdaDagensPass((passPerDatum[datum] ?? []).length > 0);
                 }}
                 aria-pressed={vald}
+                aria-current={idag ? 'date' : undefined}
+                data-kind={harBokat && harFörfrågan ? 'both' : harBokat ? 'booked' : harFörfrågan ? 'request' : undefined}
                 aria-label={datum ? formatDatum(datum) + (harBokat ? ', bokat' : '') + (harFörfrågan ? ', förfrågan' : '') : undefined}
-                className="vp-day relative aspect-square rounded-xl border text-sm font-semibold transition disabled:opacity-0"
-                style={{
-                  background: vald
-                    ? 'var(--blue)'
-                    : harFörfrågan
-                      ? 'color-mix(in srgb, var(--blue) 13%, var(--bg))'
-                      : harPass
-                        ? 'color-mix(in srgb, var(--blue) 9%, var(--bg))'
-                        : 'var(--bg)',
-                  borderColor: vald ? 'var(--blue)' : idag ? 'var(--blue)' : 'transparent',
-                  color: vald ? 'var(--on-accent)' : 'var(--text)',
-                }}
+                className="vp-day relative rounded-md border text-sm transition disabled:opacity-0"
               >
                 {datum ? Number(datum.slice(8, 10)) : ''}
                 {harPass && (
-                  <span className="absolute bottom-1 left-1/2 flex -translate-x-1/2 gap-1">
-                    {harBokat && <span className="h-1.5 w-1.5 rounded-full" style={{ background: vald ? 'var(--on-accent)' : 'var(--blue)' }} />}
-                    {harFörfrågan && <span className="h-1.5 w-1.5 rounded-full" style={{ background: vald ? 'var(--on-accent)' : '#f59e0b' }} />}
+                  <span aria-hidden="true" className="absolute bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-1.5">
+                    {harBokat && <span className="vp-marker" data-kind="booked" />}
+                    {harFörfrågan && <span className="vp-marker" data-kind="request" />}
                   </span>
                 )}
                 {dagensPass.length > 1 && (
-                  <span className="absolute right-1 top-1 text-[9px] leading-none" style={{ color: vald ? 'var(--on-accent)' : 'var(--blue)' }}>
+                  <span className="absolute right-1.5 top-1 text-[9px] leading-none">
                     {dagensPass.length}
                   </span>
                 )}
@@ -500,7 +493,10 @@ export default function MinaPass() {
             );
           })}
         </div>
-        <div className="vp-key"><span>Bokat</span><span>Förfrågan</span></div>
+        <div className="vp-key">
+          <span><span className="vp-marker" data-kind="booked" />Bokat</span>
+          <span><span className="vp-marker" data-kind="request" />Förfrågan</span>
+        </div>
       </section>
 
       {kalenderPass.length > 0 && (
