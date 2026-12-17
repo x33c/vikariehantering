@@ -26,6 +26,42 @@
 .admin-sidebar nav a {font-size:15px;justify-content:flex-start;gap:12px;padding:0 12px;border-radius:8px;margin-bottom:4px}
 .admin-sidebar nav a:hover,.ad-header button:hover,.admin-sidebar button[title]:hover,.ad-lock:hover,.ad-absence summary:hover { background:var(--hover) }
 .admin-sidebar nav a[aria-current] {background:var(--pion-dark);color:white;font-weight:650}
+.ad-copy .lucide-check {display:none}
+@media (min-width:1024px) {
+  .admin-sidebar nav {position:relative}
+  .admin-sidebar nav:has(a[aria-current])::before {
+    content:""; position:absolute; left:3px; top:0; width:4px; height:26px;
+    border-radius:4px; background:var(--accent); pointer-events:none;
+    transform:translateY(calc(var(--active-y) - 13px))
+  }
+  .admin-shell .app-dialog-overlay {backdrop-filter:blur(4px)}
+  .admin-shell .ad-notice-shade {
+    display:block; top:58px; background:rgb(0 0 0 / .12); backdrop-filter:blur(2px)
+  }
+  .ad-copy {min-width:125px}
+  .ad-copy[data-copied=true] .lucide-send {display:none}
+  .ad-copy[data-copied=true] .lucide-check {display:block}
+}
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
+  .admin-shell {--ad-ease:cubic-bezier(.22,.75,.3,1)}
+  .admin-sidebar nav::before {transition:transform 220ms var(--ad-ease)}
+  .admin-sidebar nav a {transition:color 150ms,background-color 150ms}
+  .admin-shell button:not(:disabled) {transition:filter 140ms,scale 140ms var(--ad-ease)}
+  .admin-shell button:enabled:active {scale:.985}
+  .admin-shell .app-dialog-overlay,.admin-shell .ad-notice-shade {animation:admin-fade 150ms ease-out}
+  .admin-shell .app-dialog:not([data-from-card]) {animation:admin-expand 200ms var(--ad-ease)}
+  .admin-notification-panel {transform-origin:top right; animation:admin-expand 190ms var(--ad-ease)}
+  .ad-pick[aria-pressed=true] span,.ad-copy[data-copied=true],.admin-shell [data-alert=success] {
+    animation:mobile-confirm 220ms var(--ad-ease)
+  }
+  .ad-pick svg path,.ad-copy .lucide-check path {
+    stroke-dasharray:24; animation:mobile-check 180ms ease-out
+  }
+}
+@keyframes admin-expand {
+  from {opacity:0;transform:translateY(7px) scale(.97)}
+  to {opacity:1;transform:none}
+}
 .admin-sidebar svg,.ad-header svg,.ad-tabs svg {stroke-width:1.75;flex-shrink:0}
 .ad-account {padding:12px;border-top:1px solid var(--border);font-size:14px}
 .ad-account>div:first-child:not(:last-child) {margin-bottom:12px;padding:8px;border:0;background:transparent!important}

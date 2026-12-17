@@ -100,7 +100,7 @@ async function checkShiftSelection(page, touch) {
   await cards.first().locator('.ad-shift-open').click();
   const details = page.locator('[role=dialog][data-from-card]');
   await details.waitFor();
-  assert.equal(await details.evaluate(el => getComputedStyle(el.parentElement).backdropFilter), touch ? 'blur(3px)' : 'none');
+  assert.equal(await details.evaluate(el => getComputedStyle(el.parentElement).backdropFilter), touch ? 'blur(3px)' : 'blur(4px)');
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
 }

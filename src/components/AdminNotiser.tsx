@@ -335,7 +335,7 @@ export default function AdminNotiser({ placement = 'down', compact = false }: { 
           <button
             type="button"
             aria-label="Stäng notiser"
-            className="fixed inset-0 z-[90] bg-transparent sm:hidden"
+            className="ad-notice-shade fixed inset-0 z-[90] bg-transparent sm:hidden"
             onClick={() => setOppen(false)}
           />
           <div

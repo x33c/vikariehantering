@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, type CSSProperties } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import PushButton from '../PushButton';
@@ -73,6 +73,13 @@ export default function AdminLayout() {
   const content = useTabMotion(activeTab);
   const namn = profil?.namn || profil?.epost || 'Admin';
   const compact = desktop && sidopanelKollapsad;
+  const sidebarNav = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const nav = sidebarNav.current;
+    if (!desktop || !nav) return;
+    const active = nav.querySelector<HTMLElement>('a[aria-current]');
+    if (active) nav.style.setProperty('--active-y', active.offsetTop + active.offsetHeight / 2 + 'px');
+  }, [desktop, compact, location.pathname]);
   const themeLabel = mörkt ? 'Byt till ljust läge' : 'Byt till mörkt läge';
   const links = (items: typeof huvudNavItems, mobile = false) => items.map(({to,label,icon:Icon}) => (
     <NavLink key={to} to={to} title={label} onClick={() => setMenyÖppen(false)}>
@@ -92,7 +99,7 @@ export default function AdminLayout() {
           {!compact && 'Passportalen'}
           <button type="button" className="ml-auto lg:hidden" aria-label="Stäng meny" onClick={()=>setMenyÖppen(false)}><X size={20}/></button>
         </div>
-        <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <nav ref={sidebarNav} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {!compact && <h2>Planering</h2>}
           {links(huvudNavItems)}
           {!compact ? <h2>Verktyg</h2> : <hr className="my-3"/>}

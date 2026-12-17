@@ -158,8 +158,9 @@ export function Modal({ öppen, onStäng, titel, children, bredd = 'md', origin 
   const dialogRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
+    const desktop = matchMedia('(min-width: 1024px)').matches;
     if (!öppen || !dialog || !origin?.width || !dialog.animate ||
-        !matchMedia('(max-width: 1023px)').matches || reduceMotion(dialog)) return;
+        (desktop && !dialog.closest('.admin-shell')) || reduceMotion(dialog)) return;
     // Reveal the sheet from the tapped card without stretching its text.
     const box = dialog.getBoundingClientRect();
     const dx = origin.left + origin.width / 2 - box.left - box.width / 2;
@@ -169,11 +170,28 @@ export function Modal({ öppen, onStäng, titel, children, bredd = 'md', origin 
     const animation = dialog.animate([
       { transform: `translate(${dx}px,${dy}px)`, clipPath: `inset(${y}px ${x}px round 8px)` },
       { transform: 'translate(0,0)', clipPath: 'inset(0px 0px round 0px)' },
-    ], { duration: 285, easing: 'cubic-bezier(.22,.75,.3,1)' });
+    ], { duration: desktop ? 230 : 285, easing: 'cubic-bezier(.22,.75,.3,1)' });
     return () => animation.cancel();
   }, [origin, öppen]);
   const closeRef = useRef(onStäng);
   closeRef.current = onStäng;
+  function dismiss() {
+    const dialog = dialogRef.current;
+    const overlay = dialog?.parentElement;
+    if (!dialog || !overlay?.animate || !dialog.closest('.admin-shell') ||
+        !matchMedia('(min-width: 1024px)').matches || reduceMotion(dialog)) {
+      closeRef.current();
+      return;
+    }
+    if (overlay.dataset.closing) return;
+    overlay.dataset.closing = 'true';
+    dialog.animate({ transform: ['none', 'translateY(6px) scale(.985)'] }, 130);
+    const fade = overlay.animate({ opacity: [1, 0] }, 130);
+    fade.onfinish = () => {
+      delete overlay.dataset.closing;
+      if (dialogRef.current === dialog) closeRef.current();
+    };
+  }
   const titleId = useId();
   useEffect(() => {
     if (!öppen) return;
@@ -187,7 +205,7 @@ export function Modal({ öppen, onStäng, titel, children, bredd = 'md', origin 
       if (dialogs[dialogs.length - 1] !== dialogRef.current) return;
       if (event.key === 'Escape') {
         event.preventDefault();
-        closeRef.current();
+        dismiss();
       }
       if (event.key === 'Tab' && dialogRef.current) {
         const targets = [...dialogRef.current.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')]
@@ -215,12 +233,12 @@ export function Modal({ öppen, onStäng, titel, children, bredd = 'md', origin 
 
   return (
     <div className="app-dialog-overlay fixed inset-0 z-50 flex items-end justify-center overflow-hidden p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-black/50" onClick={onStäng} />
+      <div className="absolute inset-0 bg-black/50" onClick={dismiss} />
       <div ref={dialogRef} data-app-dialog data-from-card={origin ? true : undefined} role="dialog" aria-modal="true" aria-labelledby={titel ? titleId : undefined} aria-label={titel ? undefined : 'Passdetaljer'} tabIndex={-1} className={`app-dialog relative flex max-h-full min-h-0 w-full ${bredder[bredd]} flex-col overflow-hidden rounded-t-2xl shadow-xl sm:rounded-xl`} style={{ background: 'var(--bg-card)' }}>
         {titel && (
           <div className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2 sm:px-6" style={{ borderColor: 'var(--border)' }}>
             <h2 id={titleId} className="min-w-0 break-words text-base font-semibold" style={{ color: 'var(--text)' }}>{titel}</h2>
-            <button type="button" aria-label="Stäng dialog" onClick={onStäng} className="flex h-11 w-11 shrink-0 items-center justify-center rounded" style={{ color: 'var(--text-muted)' }}>
+            <button type="button" aria-label="Stäng dialog" onClick={dismiss} className="flex h-11 w-11 shrink-0 items-center justify-center rounded" style={{ color: 'var(--text-muted)' }}>
               <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
               </svg>
