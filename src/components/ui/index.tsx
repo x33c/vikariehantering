@@ -1,4 +1,5 @@
-import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type ReactNode, useEffect, useRef, useId } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type ReactNode, useEffect, useLayoutEffect, useRef, useId } from 'react';
+import { reduceMotion } from '../../lib/motion';
 import { PASS_STATUS_COLORS, PASS_STATUS_LABELS, type PassStatus } from '../../types';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -143,6 +144,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, { label?: string; error?
 Textarea.displayName = 'Textarea';
 
 interface ModalProps {
+  origin?: DOMRect;
   öppen: boolean;
   onStäng: () => void;
   titel?: string;
@@ -152,8 +154,24 @@ interface ModalProps {
 
 const bredder = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-2xl' };
 
-export function Modal({ öppen, onStäng, titel, children, bredd = 'md' }: ModalProps) {
+export function Modal({ öppen, onStäng, titel, children, bredd = 'md', origin }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!öppen || !dialog || !origin?.width || !dialog.animate ||
+        !matchMedia('(max-width: 1023px)').matches || reduceMotion(dialog)) return;
+    // Reveal the sheet from the tapped card without stretching its text.
+    const box = dialog.getBoundingClientRect();
+    const dx = origin.left + origin.width / 2 - box.left - box.width / 2;
+    const dy = origin.top + origin.height / 2 - box.top - box.height / 2;
+    const x = Math.max(0, (box.width - origin.width) / 2);
+    const y = Math.max(0, (box.height - origin.height) / 2);
+    const animation = dialog.animate([
+      { transform: `translate(${dx}px,${dy}px)`, clipPath: `inset(${y}px ${x}px round 8px)` },
+      { transform: 'translate(0,0)', clipPath: 'inset(0px 0px round 0px)' },
+    ], { duration: 285, easing: 'cubic-bezier(.22,.75,.3,1)' });
+    return () => animation.cancel();
+  }, [origin, öppen]);
   const closeRef = useRef(onStäng);
   closeRef.current = onStäng;
   const titleId = useId();
@@ -198,7 +216,7 @@ export function Modal({ öppen, onStäng, titel, children, bredd = 'md' }: Modal
   return (
     <div className="app-dialog-overlay fixed inset-0 z-50 flex items-end justify-center overflow-hidden p-0 sm:items-center sm:p-4">
       <div className="absolute inset-0 bg-black/50" onClick={onStäng} />
-      <div ref={dialogRef} data-app-dialog role="dialog" aria-modal="true" aria-labelledby={titel ? titleId : undefined} aria-label={titel ? undefined : 'Passdetaljer'} tabIndex={-1} className={`app-dialog relative flex max-h-full min-h-0 w-full ${bredder[bredd]} flex-col overflow-hidden rounded-t-2xl shadow-xl sm:rounded-xl`} style={{ background: 'var(--bg-card)' }}>
+      <div ref={dialogRef} data-app-dialog data-from-card={origin ? true : undefined} role="dialog" aria-modal="true" aria-labelledby={titel ? titleId : undefined} aria-label={titel ? undefined : 'Passdetaljer'} tabIndex={-1} className={`app-dialog relative flex max-h-full min-h-0 w-full ${bredder[bredd]} flex-col overflow-hidden rounded-t-2xl shadow-xl sm:rounded-xl`} style={{ background: 'var(--bg-card)' }}>
         {titel && (
           <div className="flex shrink-0 items-center justify-between gap-3 border-b px-4 py-2 sm:px-6" style={{ borderColor: 'var(--border)' }}>
             <h2 id={titleId} className="min-w-0 break-words text-base font-semibold" style={{ color: 'var(--text)' }}>{titel}</h2>
@@ -299,7 +317,7 @@ const alertStyles: Record<AlertTyp, string> = {
 
 export function Alert({ typ = 'info', children, className = '' }: { typ?: AlertTyp; children: ReactNode; className?: string }) {
   return (
-    <div className={`rounded-lg border px-4 py-3 text-sm ${alertStyles[typ]} ${className}`}>
+    <div data-alert={typ} className={`rounded-lg border px-4 py-3 text-sm ${alertStyles[typ]} ${className}`}>
       {children}
     </div>
   );

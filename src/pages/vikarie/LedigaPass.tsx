@@ -425,7 +425,7 @@ export default function LedigaPass() {
       </Link>}
 
       {bekräftelse && (
-        <div className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800">
+        <div role="status" data-alert="success" className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800">
           {bekräftelse}
         </div>
       )}

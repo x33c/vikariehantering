@@ -50,6 +50,65 @@ html.theme-changing::view-transition-new(root) {
   to { clip-path: circle(var(--theme-radius) at var(--theme-origin)); }
 }
 
+@media (max-width: 1023px) {
+  .admin-main, .app-dialog-body, .vp-main {
+    overscroll-behavior-y: contain;
+  }
+  :is(.admin-shell, .vp-shell, .vikarie-pass-dialog) :is(.app-dialog-overlay, .vp-overlay),
+  .ad-menu-backdrop[data-open=true] {
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  :is(.ad-header, .app-dialog) button[aria-label^="Stäng"],
+  .ad-header > button, .ad-header > div > button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  :is(.admin-shell, .vp-shell, .vikarie-pass-dialog) :is(button:enabled, a, summary) {
+    touch-action: manipulation;
+  }
+  :is(.admin-shell, .vp-shell, .vikarie-pass-dialog) :is(button:enabled, a, summary):active {
+    scale: .975;
+  }
+  :is(.admin-shell, .vp-shell, .vikarie-pass-dialog) [data-alert=success],
+  .vikarie-pass-dialog .app-dialog-body [role=status],
+  .ad-pick[aria-pressed=true] span, .vp-day[aria-pressed=true] .vp-marker {
+    animation: mobile-confirm 270ms ease-out;
+  }
+  .ad-pick svg path {
+    stroke-dasharray: 24;
+    animation: mobile-check 190ms ease-out;
+  }
+  .ad-tabs a[aria-current] svg, .vp-tabs a[aria-current] svg {
+    animation: mobile-icon-in 170ms ease-out;
+  }
+  .vp-daily, .admin-shell .admin-notification-panel {
+    animation: mobile-reveal 220ms cubic-bezier(.22,.75,.3,1);
+  }
+  html.theme-changing :is(.ad-theme-toggle, .vp-header button[aria-label="Växla tema"]) svg {
+    view-transition-name: theme-icon;
+  }
+  html.theme-changing::view-transition-old(theme-icon) { animation: mobile-icon-in 140ms reverse both }
+  html.theme-changing::view-transition-new(theme-icon) { animation: mobile-icon-in 180ms 55ms both }
+}
+@media (max-width: 1023px) and (prefers-reduced-motion: reduce) {
+  :is(.vp-shell, .vikarie-pass-dialog) :is(button:enabled, a, summary):active { scale: none }
+}
+@keyframes mobile-confirm {
+  0% { scale: .96 }
+  50% { scale: 1.025 }
+  100% { scale: 1 }
+}
+@keyframes mobile-check { from { stroke-dashoffset: 24 } to { stroke-dashoffset: 0 } }
+@keyframes mobile-icon-in {
+  from { opacity: 0; filter: blur(3px); scale: .8 }
+  to { opacity: 1; filter: blur(0); scale: 1 }
+}
+@keyframes mobile-reveal {
+  from { opacity: .4; clip-path: inset(0 0 28% 0 round 8px) }
+  to { opacity: 1; clip-path: inset(0 0 0 round 8px) }
+}
+
 @layer base {
   html {
     width: 100%;

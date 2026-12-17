@@ -2669,6 +2669,7 @@ export default function Bemanning() {
   const [frånvaron, setFrånvaron] = useState<Frånvaro[]>([]);
   const [laddar, setLaddar] = useState(true);
   const [valtPass, setValtPass] = useState<Bemanning | null>(null);
+  const passOrigin = useRef<DOMRect>();
   const [skapaModal, setSkapaModal] = useState(false);
   const [skapaDatum, setSkapaDatum] = useState<string | undefined>(undefined);
   const [förvaldFrånvaroFörPass, setFörvaldFrånvaroFörPass] = useState<Frånvaro | null>(null);
@@ -2799,6 +2800,7 @@ export default function Bemanning() {
   }, [passIdFrånUrl, pass]);
 
   function stängPassModal() {
+    passOrigin.current = undefined;
     setValtPass(null);
 
     if (searchParams.has('pass')) {
@@ -3105,6 +3107,7 @@ export default function Bemanning() {
   }
 
   function öppnaPassDetaljer(pass: Bemanning, element?: HTMLElement | null) {
+    passOrigin.current = element?.getBoundingClientRect();
     element?.blur();
     setValtPass(pass);
     const nästa = new URLSearchParams(searchParams);
@@ -3559,7 +3562,7 @@ export default function Bemanning() {
       </div>
 
       {valtPass && (
-        <Modal öppen={!!valtPass} onStäng={stängPassModal} bredd="xl">
+        <Modal öppen={!!valtPass} origin={passOrigin.current} onStäng={stängPassModal} bredd="xl">
           <PassDetaljer
             pass={valtPass}
             vikarier={vikarier}

@@ -98,7 +98,9 @@ async function checkShiftSelection(page, touch) {
   }
   await page.getByText('Kopiera till fler veckor').waitFor({ state: 'hidden', timeout: 1000 });
   await cards.first().locator('.ad-shift-open').click();
-  await page.getByRole('dialog').waitFor();
+  const details = page.locator('[role=dialog][data-from-card]');
+  await details.waitFor();
+  assert.equal(await details.evaluate(el => getComputedStyle(el.parentElement).backdropFilter), touch ? 'blur(3px)' : 'none');
   await page.keyboard.press('Escape');
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
 }

@@ -23,8 +23,8 @@
   .vp-main,.vp-month,.vp-daily,.vp-main .mobile-form-grid> :first-child,.vp-main[data-page=feedback] form,
   .vikarie-pass-dialog :is([role=status],[role=alert]) {animation:vp-fade 160ms ease-out}
   .vp-tabs a[aria-current]::before {animation:vp-tab 200ms var(--vp-ease)}
-  .vp-overlay,.vikarie-pass-dialog .app-dialog-overlay {animation:vp-fade 160ms ease-out}
-  .vp-overlay> :last-child,.vikarie-pass-dialog .app-dialog {
+  .vp-overlay,:is(.vp-shell,.vikarie-pass-dialog) .app-dialog-overlay {animation:vp-fade 160ms ease-out}
+  .vp-overlay> :last-child,:is(.vp-shell,.vikarie-pass-dialog) .app-dialog:not([data-from-card]) {
     animation:vp-sheet 240ms var(--vp-ease)
   }
   :is(.vp-shell,.vikarie-pass-dialog) :is(a,button) {

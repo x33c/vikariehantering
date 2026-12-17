@@ -236,7 +236,7 @@
   .ad-menu-backdrop {transition:opacity 200ms ease}
   .admin-shell [aria-label="Välj dag"] button {transition:background-color 160ms ease,color 160ms ease}
   .admin-shell .app-dialog-overlay {animation:admin-fade 160ms ease-out}
-  .admin-shell .app-dialog {animation:admin-sheet 230ms var(--mobile-ease)}
+  .admin-shell .app-dialog:not([data-from-card]) {animation:admin-sheet 230ms var(--mobile-ease)}
   .admin-notification-panel,.ad-weeks>details[open]>div {animation:admin-dropdown 180ms var(--mobile-ease)}
   .ad-theme-toggle:active svg {transform:scale(.88)}
   .ad-theme-toggle svg {transition:transform 150ms var(--mobile-ease)}

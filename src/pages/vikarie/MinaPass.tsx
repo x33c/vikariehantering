@@ -111,7 +111,7 @@ function PassKort({
   pass: Vikariepass;
   meddelanden: number;
   vikarieId?: string;
-  onClick: () => void;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }) {
   const kommentar = visaKommentar(pass.anteckning);
   const gruppInfo = visaGruppInfo([pass.grupp]);
@@ -144,6 +144,7 @@ export default function MinaPass() {
   const [meddelandeAntal, setMeddelandeAntal] = useState<Record<string, number>>({});
   const [valtPass, setValtPass] = useState<Vikariepass | null>(null);
   const öppetPassId = useRef<string | null>(null);
+  const passOrigin = useRef<DOMRect>();
   const [meddelanden, setMeddelanden] = useState<Passmeddelande[]>([]);
   const [bilagor, setBilagor] = useState<PassBilaga[]>([]);
   const [nyttMeddelande, setNyttMeddelande] = useState('');
@@ -205,7 +206,8 @@ export default function MinaPass() {
     ladda();
   }, [användare]);
 
-  async function öppnaPass(p: Vikariepass) {
+  async function öppnaPass(p: Vikariepass, button: HTMLButtonElement) {
+    passOrigin.current = button.getBoundingClientRect();
     öppetPassId.current = p.id;
     setValtPass(p);
     setAvbokning('stängd');
@@ -556,7 +558,7 @@ export default function MinaPass() {
                 pass={p}
                 meddelanden={meddelandeAntal[p.id] ?? 0}
                 vikarieId={minVikarie?.id}
-                onClick={() => ärFörfrågan(p, minVikarie?.id) ? navigate('/vikarie') : öppnaPass(p)}
+                onClick={e => ärFörfrågan(p, minVikarie?.id) ? navigate('/vikarie') : öppnaPass(p, e.currentTarget)}
               />
             ))}
           </div>
@@ -566,7 +568,7 @@ export default function MinaPass() {
           <div className="vp-upcoming">
             <h3>Kommande bokningar</h3>
             {följandePass.map(p => (
-              <button key={p.id} onClick={() => öppnaPass(p)}>
+              <button key={p.id} onClick={e => öppnaPass(p, e.currentTarget)}>
                 <span>{kortDatum(p.datum)}</span>
                 <span>{p.tid_från.slice(0,5)}–{p.tid_till.slice(0,5)}</span>
                 <span>{visaGruppInfo([p.grupp]).text}</span>
@@ -586,7 +588,7 @@ export default function MinaPass() {
       )}
 
       {valtPass && (
-        <VikariePassDialog onClose={() => { öppetPassId.current = null; setValtPass(null); }} confirmation={
+        <VikariePassDialog origin={passOrigin.current} onClose={() => { öppetPassId.current = null; setValtPass(null); }} confirmation={
           <Confirm
             öppen={avbokning === 'bekräfta'}
             farlig

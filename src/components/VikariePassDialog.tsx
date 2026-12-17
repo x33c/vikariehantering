@@ -2,7 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Modal } from './ui';
 
-export function VikariePassDialog({ onClose, children, confirmation }: {
+export function VikariePassDialog({ onClose, children, confirmation, origin }: {
+  origin?: DOMRect;
   onClose: () => void;
   children: ReactNode;
   confirmation?: ReactNode;
@@ -30,7 +31,7 @@ export function VikariePassDialog({ onClose, children, confirmation }: {
     };
   }, []);
   return createPortal(<div ref={root} className="vikarie-pass-dialog">
-    <Modal öppen onStäng={onClose} titel="Pass" bredd="lg">{children}</Modal>
+    <Modal öppen origin={origin} onStäng={onClose} titel="Pass" bredd="lg">{children}</Modal>
     {confirmation}
   </div>, document.body);
 }

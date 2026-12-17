@@ -46,6 +46,8 @@ const assert = require('node:assert/strict');
       await page.getByRole('button').filter({hasText:'Testperson'}).click();
       const dialog=page.getByRole('dialog',{name:'Pass',exact:true});
       await dialog.waitFor();
+      assert.equal(await dialog.getAttribute('data-from-card'), 'true');
+      assert.equal(await dialog.evaluate(el => getComputedStyle(el.parentElement).backdropFilter), width < 1024 ? 'blur(3px)' : 'none');
       const timeToggle=dialog.locator('button[aria-expanded]');
       await timeToggle.tap();
       const fold=dialog.locator('.vp-fold');
