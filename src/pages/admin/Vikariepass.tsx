@@ -3563,14 +3563,14 @@ export default function Bemanning() {
 
       {valtPass && (
         <Modal öppen={!!valtPass} origin={passOrigin.current} onStäng={stängPassModal} bredd="xl">
-          <PassDetaljer
+          {dismiss => <PassDetaljer
             pass={valtPass}
             vikarier={vikarier}
             personal={personal}
             dagLast={lastaDagar.has(valtPass.datum)}
             isLocked={arDagLast}
             onSwapSaved={() => { stängPassModal(); void ladda(); }}
-            onStäng={stängPassModal}
+            onStäng={dismiss}
             onUppdaterad={uppdaterad => {
               setPass(prev => prev.map(p => p.id === uppdaterad.id ? { ...p, ...uppdaterad } : p));
               setValtPass(uppdaterad);
@@ -3579,7 +3579,7 @@ export default function Bemanning() {
               setPass(prev => prev.filter(p => p.id !== id));
               stängPassModal();
             }}
-          />
+          />}
         </Modal>
       )}
 

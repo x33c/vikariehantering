@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type ReactNode, useEffect, useLayoutEffect, useRef, useId } from 'react';
 import { reduceMotion } from '../../lib/motion';
+import { flushSync } from 'react-dom';
 import { PASS_STATUS_COLORS, PASS_STATUS_LABELS, type PassStatus } from '../../types';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -148,7 +149,7 @@ interface ModalProps {
   öppen: boolean;
   onStäng: () => void;
   titel?: string;
-  children: ReactNode;
+  children: ReactNode | ((dismiss: () => void) => ReactNode);
   bredd?: 'sm' | 'md' | 'lg' | 'xl';
 }
 
@@ -185,11 +186,24 @@ export function Modal({ öppen, onStäng, titel, children, bredd = 'md', origin 
     }
     if (overlay.dataset.closing) return;
     overlay.dataset.closing = 'true';
-    dialog.animate({ transform: ['none', 'translateY(6px) scale(.985)'] }, 130);
-    const fade = overlay.animate({ opacity: [1, 0] }, 130);
+    // Freeze an interrupted entrance and hold the final frame until React removes the dialog.
+    for (const animation of [...dialog.getAnimations(), ...overlay.getAnimations()]) {
+      if (animation.playState === 'running') animation.pause();
+    }
+    const timing = { duration: 150, easing: 'ease-out', fill: 'forwards' } as const;
+    const shrink = dialog.animate({ scale: [1, .985] }, timing);
+    const fade = overlay.animate({ opacity: [getComputedStyle(overlay).opacity, '0'] }, timing);
     fade.onfinish = () => {
+      if (dialogRef.current !== dialog) return;
+      flushSync(() => closeRef.current());
+      // Some dialogs reject dismissal while a save is in progress.
+      if (!overlay.isConnected) return;
       delete overlay.dataset.closing;
-      if (dialogRef.current === dialog) closeRef.current();
+      fade.cancel();
+      shrink.cancel();
+      for (const animation of [...dialog.getAnimations(), ...overlay.getAnimations()]) {
+        if (animation.playState === 'paused') animation.play();
+      }
     };
   }
   const titleId = useId();
@@ -245,7 +259,9 @@ export function Modal({ öppen, onStäng, titel, children, bredd = 'md', origin 
             </button>
           </div>
         )}
-        <div className="app-dialog-body min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">{children}</div>
+        <div className="app-dialog-body min-h-0 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+          {typeof children === 'function' ? children(dismiss) : children}
+        </div>
       </div>
     </div>
   );
