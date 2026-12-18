@@ -5,7 +5,7 @@ import { absenceNeedsSubstitute, shiftMatchesAbsence } from '../../lib/absenceSu
 import { absenceSchedule } from '../../lib/absenceSchedule';
 import { AbsenceReport } from '../../components/AbsenceReport';
 import { PersonalSelect } from '../../components/PersonalSelect';
-import { MobilePlanningDay, usePlanningDay } from '../../components/MobilePlanningDay';
+import { MobilePlanningDay, PlanningTools, type PlanningPanel, usePlanningDay } from '../../components/MobilePlanningDay';
 import { usePeriodMotion } from '../../components/PeriodMotion';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useRealtimeRefresh } from '../../hooks/useRealtimeRefresh';
@@ -934,6 +934,7 @@ export default function Franvaro() {
   const [redigeraFrånvaro, setRedigeraFrånvaro] = useState<Frånvaro | null>(null);
   const [sidFel, setSidFel] = useState('');
   const [sök, setSök] = useState('');
+  const [panel, setPanel] = useState<PlanningPanel>(null);
   const [visaLista, setVisaLista] = useState(false);
   const [kalenderDatum, setKalenderDatum] = useState(standardKalenderDatum());
 
@@ -1181,7 +1182,7 @@ export default function Franvaro() {
 
   return (
     <div className="flex min-h-full flex-col px-2 pb-24 pt-2 sm:px-4 sm:pb-24 sm:pt-3 lg:px-5">
-      <div className="ad-absence-heading mb-3 flex items-start justify-between gap-2 sm:gap-3">
+      <div className="planning-heading mb-3 flex items-start justify-between gap-2 sm:gap-3" data-panel={panel}>
         <div className="min-w-0">
           <h1 className="text-xl font-semibold leading-tight" style={{ color: 'var(--text)' }}>
             Frånvaro
@@ -1190,12 +1191,17 @@ export default function Franvaro() {
             Frånvarande under veckan: {new Set(kalenderDagar.flatMap(d => (frånvaroPerDag.get(d) ?? []).map(f => f.personal_id))).size}
           </p>
         </div>
-        <Button size="sm" onClick={() => setModal({ öppen: true, datum: mobil ? mobilDag : undefined })}>+ Ny frånvaro</Button>
+        <div className="flex shrink-0 items-center gap-2">
+          {mobil && <PlanningTools panel={panel} setPanel={setPanel} search={sök} active={visaLista} absence />}
+          <Button size="sm" aria-label="+ Ny frånvaro" title="Ny frånvaro" onClick={() => setModal({ öppen: true, datum: mobil ? mobilDag : undefined })}>
+            {mobil ? <Plus size={19}/> : '+ Ny frånvaro'}
+          </Button>
+        </div>
       </div>
 
       {sidFel && <div className="mb-4"><Alert typ="error">{sidFel}</Alert></div>}
 
-      <div className="ad-toolbar mb-3" style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+      <div className="ad-toolbar planning-toolbar mb-3" data-panel={panel} style={{ background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <div className="grid gap-3 lg:grid-cols-[minmax(220px,1fr)_auto] lg:items-center">
           <label className="ad-search min-w-0"><Search size={16}/>
             <span className="sr-only">Sök frånvaro</span>

@@ -319,13 +319,44 @@
   .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child>div:last-child>button:not(:nth-child(2)) span {display:none}
   .admin-shell[data-page=franvaro] .admin-content>div>section>div:first-child>div:last-child>button {padding-inline:7px;min-width:40px}
 }
-@media(max-width:389px) {
-  .ad-absence-heading {display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:0}
-  .ad-absence-heading>div {display:contents}
-  .ad-absence-heading p {grid-area:2/1/3/-1}
-  .ad-absence-heading button {grid-area:1/2}
+@media(max-width:767px) {
+  .admin-shell:has(.planning-heading) .admin-content {padding-top:6px}
+  .planning-heading {align-items:center;margin-bottom:4px;flex-wrap:wrap}
+  .planning-heading h1 {font-size:21px}
+  .planning-heading:not([data-panel=tools]) p {display:none}
+  .planning-heading[data-panel=tools]>div:first-child {display:contents}
+  .planning-heading[data-panel=tools] p {order:3;flex-basis:100%;margin:0 0 5px}
+  .planning-heading>div:last-child {margin-left:auto;gap:4px}
+  .planning-tools {display:flex;gap:2px}
+  .planning-tools button {display:grid;place-items:center;position:relative;width:44px;height:44px;color:var(--text-muted)}
+  .planning-tools button[aria-expanded=true] {background:var(--ad-soft);color:var(--accent)}
+  .planning-tools button[data-active=true]::after {
+    content:"";position:absolute;top:6px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--accent)
+  }
+  .planning-toolbar {margin:0;padding:0}
+  .planning-toolbar:not([data-panel=search]) .ad-search,
+  .planning-toolbar:not([data-panel=tools]) :is(.ad-shortcuts,.ad-weeks>details),
+  [data-page=franvaro] .planning-toolbar:not([data-panel]),
+  [data-page=franvaro] .planning-toolbar:not([data-panel=tools])>section,
+  [data-page=franvaro] .planning-toolbar[data-panel=search] button[aria-pressed],
+  [data-page=franvaro] .planning-toolbar[data-panel=tools] button.snap-start:not([aria-pressed]) {display:none!important}
+  .planning-toolbar .ad-controls {grid-template-columns:1fr auto;gap:6px}
+  .planning-toolbar .ad-weeks {display:contents}
+  .planning-toolbar .ad-weeks>div {grid-area:1/2;display:flex;gap:4px}
+  .planning-toolbar .ad-weeks>details,.planning-toolbar .ad-search {grid-area:2/1/3/-1}
+  .planning-toolbar .ad-shortcuts {flex-wrap:wrap;overflow:visible;margin:6px 0;padding:0}
+  .planning-toolbar .ad-shortcuts button {min-height:40px}
+  [data-page=franvaro] .planning-toolbar[data-panel] {margin-bottom:8px}
+  [data-page=franvaro] .planning-toolbar>div:first-child {display:flex;gap:6px}
+  [data-page=franvaro] .planning-toolbar .ad-search {flex:1}
+  [data-page=franvaro] .planning-toolbar+section>div:first-child {display:flex;justify-content:space-between;align-items:center;margin-bottom:0}
+  [data-page=franvaro] .planning-toolbar+section>div:first-child>div:first-child {padding:0}
+  .planning-heading+ .planning-toolbar .ad-weeks>div>button,
+  [data-page=franvaro] .planning-toolbar+section>div:first-child>div:last-child>button {min-height:44px;min-width:44px}
 }
 @media(max-width:365px) {
+  .planning-toolbar .ad-controls>div:first-child p:nth-child(2),
+  [data-page=franvaro] .planning-toolbar+section h2+p {display:none}
   .ad-state {font-size:12px;padding:3px 5px}
   .ad-shift-open {padding:12px 9px;gap:4px}
   .ad-shift-open strong {font-size:15px}

@@ -13,7 +13,7 @@ import { absenceSuggestions } from '../../lib/absenceSuggestions';
 import { useDeclinedShifts, declineText, confirmDeclines } from '../../hooks/useDeclinedShifts';
 import { CopyShiftsModal } from '../../components/CopyShiftsModal';
 import { SwapShiftsModal } from '../../components/SwapShiftsModal';
-import { MobilePlanningDay, usePlanningDay } from '../../components/MobilePlanningDay';
+import { MobilePlanningDay, PlanningTools, type PlanningPanel, usePlanningDay } from '../../components/MobilePlanningDay';
 import { PeriodLoading, usePeriodMotion } from '../../components/PeriodMotion';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { subscribeShiftUpdates } from '../../lib/shiftEvents';
@@ -2687,6 +2687,7 @@ export default function Bemanning() {
     }
   });
   const [bemanningSok, setBemanningSok] = useState('');
+  const [panel, setPanel] = useState<PlanningPanel>(null);
   const [datumFrån, setDatumFrån] = useState('');
   const [datumTill, setDatumTill] = useState('');
   const [döljPasserade, setDöljPasserade] = useState(false);
@@ -3150,12 +3151,14 @@ export default function Bemanning() {
   return (
     <div className="flex h-full min-h-0">
       <div className={`admin-staffing flex min-h-0 min-w-0 flex-1 flex-col px-2 pb-6 pt-2 sm:px-4 sm:pt-3 lg:px-5 ${valtPass ? 'hidden lg:flex' : ''}`}>
-        <div className="mb-3 flex items-start justify-between gap-2 sm:gap-3">
+        <div className="planning-heading mb-3 flex items-start justify-between gap-2 sm:gap-3" data-panel={panel}>
           <div className="min-w-0">
             <h1>Bemanning</h1>
             <p className="ad-subtitle">{kalenderGrupper.length} pass · {kalenderGrupper.filter(g=>gruppInfo(g).harBokad).length} bokade · <span>{kalenderGrupper.filter(g=>gruppInfo(g).atgard).length} behöver åtgärd</span></p>
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="flex shrink-0 items-center gap-2">
+            {mobil && <PlanningTools panel={panel} setPanel={setPanel} search={bemanningSok}
+              active={aktivaFilterAntal > Number(!!bemanningSok) || döljPasserade} />}
             {valda.size > 0 && (
               <Button variant="danger" size="sm" onClick={() => setArkiveraValda(true)}>
                 Arkivera ({valda.size})
@@ -3164,7 +3167,7 @@ export default function Bemanning() {
           </div>
         </div>
 
-        <div className="ad-toolbar mb-3" style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
+        <div className="ad-toolbar planning-toolbar mb-3" data-panel={panel} style={{ borderColor: 'var(--border)', background: 'var(--bg-card)' }}>
           <div className="ad-controls">
             <div className="rounded-lg px-2 py-1.5" style={{ background: 'var(--bg)' }}>
               <p className="text-sm font-semibold" style={{ color: 'var(--text)' }}>Vecka {veckonummer(veckaStart)}</p>

@@ -1,4 +1,24 @@
 import { useState } from 'react';
+import { ChartColumn, Search, SlidersHorizontal } from 'lucide-react';
+
+export type PlanningPanel = 'search' | 'tools' | null;
+
+export function PlanningTools({ panel, setPanel, search, active, absence = false }: {
+  panel: PlanningPanel; setPanel: (panel: PlanningPanel) => void;
+  search: string; active: boolean; absence?: boolean;
+}) {
+  return <div className="planning-tools">
+    {(['search', 'tools'] as const).map(key => {
+      const Icon = key === 'search' ? Search : absence ? ChartColumn : SlidersHorizontal;
+      const label = key === 'search' ? 'Sök' : absence ? 'Rapport och historik' : 'Filter och översikt';
+      return <button key={key} type="button" aria-label={label} title={label}
+        aria-expanded={panel === key} data-active={key === 'search' ? !!search : active}
+        onClick={() => setPanel(panel === key ? null : key)}>
+        <Icon size={19} aria-hidden="true"/>
+      </button>;
+    })}
+  </div>;
+}
 
 export function usePlanningDay(weekStart: string) {
   const [chosen, setChosen] = useState(() => new Date().toLocaleDateString('sv-SE'));

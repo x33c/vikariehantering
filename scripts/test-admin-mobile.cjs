@@ -290,13 +290,19 @@ async function checkDialog(page, name) {
           await checkDialog(page, `details-${width}`);
         }
         if (route === 'franvaro') {
+          if (width < 768) {
+            assert.equal(await page.getByRole('searchbox').count(), 0);
+            await page.getByRole('button', { name: 'Sök', exact: true }).tap();
+            await page.getByRole('searchbox').fill(people[0].namn);
+            await page.getByRole('button', { name: 'Rapport och historik' }).tap();
+          }
           const report = page.getByRole('region', { name: 'Frånvarorapport', exact: true });
           const reportToggle = report.getByRole('button', { name: /Frånvaro och bemanning/ });
           assert.equal(await reportToggle.getAttribute('aria-expanded'), 'false');
           assert((await report.boundingBox()).height < 130, 'Collapsed report stays compact');
           await reportToggle.click();
           await report.getByRole('button', { name: 'Visa rapportdetaljer' }).waitFor();
-          await page.getByRole('searchbox').fill(people[0].namn);
+          if (width >= 768) await page.getByRole('searchbox').fill(people[0].namn);
           assert.equal(await report.locator('dl > div').filter({ has: page.getByText('Unika frånvarande', { exact: true }) }).locator('dd').innerText(), '1');
           assert.equal(await report.locator('dl > div').filter({ has: page.getByText('Unika bokade vikarier', { exact: true }) }).locator('dd').innerText(), '1');
           await report.getByLabel('Rapportperiod').selectOption('day');
@@ -334,9 +340,11 @@ async function checkDialog(page, name) {
           await report.getByLabel('Från datum', { exact: true }).fill('2027-12-31');
           await report.getByText('Välj ett giltigt datumintervall på högst 366 dagar.').waitFor();
           await report.getByLabel('Rapportperiod').selectOption('week');
-          await page.getByRole('searchbox').fill('');
           await reportToggle.click();
           assert.equal(await report.getByLabel('Rapportperiod').isVisible(), false);
+          if (width < 768) await page.getByRole('button', { name: 'Sök', exact: true }).tap();
+          await page.getByRole('searchbox').fill('');
+          if (width < 768) await page.getByRole('button', { name: 'Sök', exact: true }).tap();
           const card = page.locator('article:visible').filter({ hasText: people[0].namn });
           await card.getByRole('button', { name: 'Öppna pass', exact: true }).waitFor();
           assert.equal(await card.getByRole('button', { name: 'Markera löst', exact: true }).isVisible(), false);
